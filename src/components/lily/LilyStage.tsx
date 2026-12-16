@@ -10,6 +10,7 @@ import {
 } from './lilyMath.ts';
 import { LilySvg } from './LilySvg.tsx';
 import { QuoteOverlay } from './QuoteOverlay.tsx';
+import { IntroHeader } from '../sections/IntroHeader.tsx';
 
 export interface LilyStageProps {
   readonly profile: ProfileData;
@@ -111,26 +112,11 @@ export function LilyStage({ profile, quotes }: LilyStageProps) {
     >
       <div ref={viewportRef} className="lily-stage-viewport">
         {/* Top minimal terminal status bar / Section 01 Introduction */}
-        <header className="stage-topbar">
-          <div className="stage-topbar__identity">
-            <span className="section-index stage-topbar__index">
-              01 // INTRODUCTION
-            </span>
-            <h1 id="intro-heading" className="stage-topbar__title">
-              <span className="prompt-caret" aria-hidden="true">
-                &gt;{' '}
-              </span>
-              {profile.ownerName}{' '}
-              <span className="stage-topbar__role">// {profile.roleTagline}</span>
-            </h1>
-            <p className="stage-topbar__summary">{profile.introSummary}</p>
-          </div>
-          <div className="stage-topbar__telemetry" aria-hidden="true">
-            <span ref={progressReadoutRef} className="stage-progress-readout">
-              {reducedMotion ? '[bloom 100%]' : '[bloom 000%]'}
-            </span>
-          </div>
-        </header>
+        <IntroHeader
+          profile={profile}
+          reducedMotion={reducedMotion}
+          progressReadoutRef={progressReadoutRef}
+        />
 
         {/* Three-zone stage: Left quotes | Central Lily SVG | Right quotes */}
         <div className="stage-arena">

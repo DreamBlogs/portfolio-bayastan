@@ -138,6 +138,34 @@
   flex-shrink: 0;
 }
 
+.stage-topbar__right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.stage-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.stage-nav__link {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+}
+
+.stage-nav__link:hover,
+.stage-nav__link:focus-visible {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
 .stage-progress-readout {
   color: var(--color-primary);
   font-size: var(--text-xs);
@@ -254,8 +282,21 @@
   }
 
   .stage-topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .stage-topbar__right {
+    width: 100%;
     flex-direction: row;
-    align-items: baseline;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .stage-nav__list {
+    justify-content: flex-start;
+    gap: var(--space-2);
   }
 
   .stage-topbar__title {
@@ -307,4 +348,182 @@
   .lily-stage-viewport[data-stage-active='true'] .lily-layer {
     will-change: auto;
   }
+}
+
+/* ==========================================================================
+   Portfolio Sections (02 About, 03 Skills, 04 Projects, 05 Contact)
+   ========================================================================== */
+
+.portfolio-section {
+  padding-block: var(--section-pad-y);
+}
+
+.portfolio-section + .portfolio-section {
+  border-top: 1px solid var(--color-muted);
+}
+
+.portfolio-section__header {
+  margin-bottom: var(--space-8);
+}
+
+.ascii-marker {
+  color: var(--color-primary);
+}
+
+.ascii-tree {
+  color: var(--color-muted);
+}
+
+.prose-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.prose-paragraph {
+  font-family: var(--font-mono-prose);
+  font-size: var(--text-base);
+  color: var(--color-white);
+  line-height: 1.7;
+  max-width: var(--reading-measure);
+}
+
+.facts-list {
+  margin-top: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.facts-list__row {
+  display: grid;
+  grid-template-columns: 12ch minmax(0, 1fr);
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.facts-list__term {
+  color: var(--color-muted);
+}
+
+.facts-list__value {
+  color: var(--color-white);
+}
+
+/* Skills ASCII tree */
+
+.skills-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22ch, 1fr));
+  gap: var(--space-8);
+}
+
+.skills-group__title {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--color-white);
+  margin-bottom: var(--space-3);
+}
+
+.skills-group__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.skills-group__item {
+  font-size: var(--text-sm);
+  color: var(--color-white);
+}
+
+/* Projects minimalist stream */
+
+.projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.project-entry + .project-entry {
+  padding-top: var(--space-8);
+  border-top: 1px dashed var(--color-muted);
+}
+
+.project-entry__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  margin-bottom: var(--space-2);
+}
+
+.project-entry__slug {
+  color: var(--color-primary);
+}
+
+.project-entry__year {
+  color: var(--color-muted);
+}
+
+.project-entry__title {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  color: var(--color-white);
+  margin-bottom: var(--space-3);
+}
+
+.project-entry__summary {
+  margin-bottom: var(--space-4);
+}
+
+.project-entry__stack {
+  font-size: var(--text-sm);
+  color: var(--color-primary);
+  margin-bottom: var(--space-4);
+}
+
+.project-entry__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  font-size: var(--text-sm);
+}
+
+.endpoint-link {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.endpoint-link:hover,
+.endpoint-link:focus-visible {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+/* Contact endpoints */
+
+.contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.contact-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-base);
+}
+
+.contact-list__label {
+  color: var(--color-muted);
+  min-width: 10ch;
+}
+
+.site-eof {
+  margin-top: var(--space-16);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-muted);
 }
