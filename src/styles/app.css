@@ -1,3 +1,15 @@
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .skip-link {
   position: absolute;
   top: -3rem;
@@ -27,16 +39,12 @@
   padding-inline: var(--space-6);
 }
 
-.scaffold-header {
-  padding-block: var(--section-pad-y);
-}
-
 .section-index {
   color: var(--color-primary);
-  font-size: var(--text-sm);
-  letter-spacing: 0.06em;
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
   display: block;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .section-title {
@@ -52,9 +60,112 @@
   font-size: var(--text-sm);
 }
 
+.prompt-caret {
+  color: var(--color-accent);
+}
+
+/* ==========================================================================
+   Lily Bloom Scroll Stage (Section 01)
+   ========================================================================== */
+
+.lily-stage-track {
+  position: relative;
+  height: 360vh;
+  background-color: var(--bg-void);
+}
+
+.lily-stage-track--reduced {
+  height: auto;
+}
+
+.lily-stage-viewport {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  width: 100%;
+  max-width: var(--stage-max-width);
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-8);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-4);
+}
+
+.lily-stage-track--reduced .lily-stage-viewport {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+  padding-block: var(--space-8);
+}
+
+.stage-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.stage-topbar__identity {
+  max-width: 58ch;
+}
+
+.stage-topbar__index {
+  margin-bottom: var(--space-1);
+}
+
+.stage-topbar__title {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--color-white);
+  line-height: 1.4;
+}
+
+.stage-topbar__role {
+  color: var(--color-primary);
+  font-weight: 400;
+}
+
+.stage-topbar__summary {
+  margin-top: var(--space-1);
+  color: var(--color-muted);
+  font-family: var(--font-mono-prose);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.stage-topbar__telemetry {
+  flex-shrink: 0;
+}
+
+.stage-progress-readout {
+  color: var(--color-primary);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.stage-arena {
+  display: grid;
+  grid-template-columns: minmax(18ch, 26ch) minmax(240px, 1fr) minmax(18ch, 26ch);
+  align-items: center;
+  gap: var(--space-6);
+  min-height: 0;
+}
+
+.stage-lily-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
 .lily-svg {
   display: block;
-  width: min(74vw, 380px);
+  width: min(100%, 400px);
+  max-height: 66svh;
   height: auto;
   margin-inline: auto;
   overflow: visible;
@@ -65,3 +176,135 @@
   transform-origin: 0px 0px;
 }
 
+.lily-stage-viewport[data-stage-active='true'] .lily-layer {
+  will-change: transform, opacity;
+}
+
+/* Flanking scroll quotes */
+
+.quote-zone {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+
+.quote-zone:not(.quote-zone--reduced) .scroll-quote {
+  grid-area: 1 / 1;
+}
+
+.quote-zone--reduced {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.quote-zone--left {
+  text-align: left;
+}
+
+.quote-zone--right {
+  text-align: left;
+}
+
+.scroll-quote {
+  max-width: 26ch;
+}
+
+.scroll-quote__text {
+  font-family: var(--font-mono-prose);
+  font-size: var(--text-base);
+  font-style: italic;
+  color: var(--color-white);
+  line-height: 1.6;
+}
+
+.scroll-quote__caption {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  letter-spacing: 0.04em;
+}
+
+.stage-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: var(--space-1);
+}
+
+.stage-scroll-cue {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+}
+
+/* Mobile Bloom Stage (< 768px): strictly separated vertical tracks */
+@media (max-width: 767px) {
+  .lily-stage-track {
+    height: 280vh;
+  }
+
+  .lily-stage-track--reduced {
+    height: auto;
+  }
+
+  .lily-stage-viewport {
+    padding: var(--space-4);
+    gap: var(--space-2);
+  }
+
+  .stage-topbar {
+    flex-direction: row;
+    align-items: baseline;
+  }
+
+  .stage-topbar__title {
+    font-size: var(--text-sm);
+  }
+
+  .stage-topbar__role {
+    display: block;
+    font-size: var(--text-xs);
+  }
+
+  .stage-topbar__summary {
+    font-size: var(--text-xs);
+    line-height: 1.45;
+  }
+
+  .stage-arena {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(4.25rem, auto) minmax(0, 1fr) minmax(4.25rem, auto);
+    justify-items: center;
+    gap: var(--space-2);
+  }
+
+  .lily-svg {
+    width: auto;
+    height: 100%;
+    max-height: 36svh;
+    max-width: min(72vw, 270px);
+  }
+
+  .quote-zone {
+    width: 100%;
+    max-width: 34ch;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .scroll-quote {
+    max-width: 34ch;
+  }
+
+  .scroll-quote__text {
+    font-size: var(--text-sm);
+    line-height: 1.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lily-stage-viewport[data-stage-active='true'] .lily-layer {
+    will-change: auto;
+  }
+}
