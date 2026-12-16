@@ -8,6 +8,7 @@ export interface IntroHeaderProps {
 }
 
 const SECTION_NAV = [
+  { href: '#terminal', label: 'terminal' },
   { href: '#about', label: 'about' },
   { href: '#skills', label: 'skills' },
   { href: '#projects', label: 'projects' },

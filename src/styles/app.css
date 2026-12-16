@@ -527,3 +527,174 @@
   padding-top: var(--space-6);
   border-top: 1px solid var(--color-muted);
 }
+
+/* ==========================================================================
+   Interactive Terminal (Section CLI)
+   ========================================================================== */
+
+.terminal-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.terminal-shortcut-btn {
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+  padding: var(--space-1) 0;
+  text-decoration: none;
+}
+
+.terminal-shortcut-btn:hover,
+.terminal-shortcut-btn:focus-visible {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.terminal-shell {
+  border-top: 1px solid var(--color-muted);
+  border-bottom: 1px solid var(--color-muted);
+  padding-block: var(--space-6);
+  background-color: var(--bg-void);
+  cursor: text;
+}
+
+.terminal-shell:focus-within {
+  border-top-color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+.terminal-log {
+  max-height: 22rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  padding-right: var(--space-2);
+}
+
+.terminal-entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.terminal-entry__command {
+  font-size: var(--text-sm);
+  word-break: break-word;
+}
+
+.terminal-prompt {
+  color: var(--color-primary);
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  user-select: none;
+}
+
+.terminal-typed {
+  color: var(--color-white);
+}
+
+.terminal-line {
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.terminal-line--default {
+  color: var(--color-white);
+}
+
+.terminal-line--primary {
+  color: var(--color-primary);
+}
+
+.terminal-line--accent {
+  color: var(--color-accent);
+}
+
+.terminal-line--muted {
+  color: var(--color-muted);
+}
+
+.terminal-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: nowrap;
+}
+
+.terminal-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.terminal-input {
+  width: 100%;
+  background-color: var(--bg-void);
+  border: 0;
+  color: var(--color-white);
+  /* 1rem (16px) prevents iOS Safari automatic viewport zoom on focus */
+  font-size: var(--text-base);
+  line-height: 1.5;
+  caret-color: transparent;
+}
+
+.terminal-input::placeholder {
+  color: var(--color-muted);
+}
+
+.terminal-input:focus {
+  outline: none;
+}
+
+@keyframes terminal-cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.terminal-block-cursor {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0.62ch;
+  height: 1.15em;
+  background-color: var(--color-accent);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.terminal-block-cursor--active {
+  opacity: 1;
+  animation: terminal-cursor-blink 1s steps(2, start) infinite;
+}
+
+@media (max-width: 767px) {
+  .terminal-form {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+
+  .terminal-input-wrap {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-block-cursor--active {
+    animation: none;
+    opacity: 1;
+  }
+}

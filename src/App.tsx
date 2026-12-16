@@ -1,5 +1,6 @@
 import { portfolioData } from './data/index.ts';
 import { LilyStage } from './components/lily/LilyStage.tsx';
+import { Terminal } from './components/terminal/Terminal.tsx';
 import { AboutSection } from './components/sections/AboutSection.tsx';
 import { SkillsSection } from './components/sections/SkillsSection.tsx';
 import { ProjectsSection } from './components/sections/ProjectsSection.tsx';
@@ -15,6 +16,7 @@ export function App() {
       </a>
       <main id="main-content">
         <LilyStage profile={profile} quotes={quotes} />
+        <Terminal data={portfolioData} />
         <AboutSection profile={profile} />
         <SkillsSection skills={skills} />
         <ProjectsSection projects={projects} />
