@@ -890,7 +890,7 @@
   .work {
     background: var(--bg-void);
     border-top: 1px solid var(--border-hairline);
-    padding: var(--space-12) var(--space-6) var(--space-16);
+    padding: var(--space-16) var(--space-6) var(--space-16);
   }
 
   .work__column {

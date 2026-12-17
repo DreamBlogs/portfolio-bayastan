@@ -22,6 +22,7 @@ export interface AsciiInteractionBuffers {
   readonly offsetX: Float32Array;
   readonly offsetY: Float32Array;
   readonly excitation: Float32Array;
+  hasActiveDisplacement: boolean;
 }
 
 export function createAsciiInteractionBuffers(
@@ -31,6 +32,7 @@ export function createAsciiInteractionBuffers(
     offsetX: new Float32Array(cellCount),
     offsetY: new Float32Array(cellCount),
     excitation: new Float32Array(cellCount),
+    hasActiveDisplacement: false,
   };
 }
 
@@ -101,6 +103,9 @@ export function stepAsciiPointerInteraction(params: {
 
   const count = grid.cells.length;
   if (count === 0 || width <= 0 || height <= 0) return false;
+  if (!pointerActive && !buffers.hasActiveDisplacement) {
+    return false;
+  }
 
   const dt = Math.min(0.05, Math.max(0.001, dtSec));
   const spring = 1 - Math.pow(1 - 0.17, dt * 60);
@@ -164,6 +169,7 @@ export function stepAsciiPointerInteraction(params: {
     }
   }
 
+  buffers.hasActiveDisplacement = anyActive;
   return anyActive;
 }
 
@@ -200,6 +206,9 @@ export function computeCellWavefrontState(
   return { alpha, isWavefrontCrest };
 }
 
+const reusableCrestIndices: number[] = [];
+const reusableShimmerIndices: number[] = [];
+
 export function renderAsciiLily({
   ctx,
   grid,
@@ -228,8 +237,10 @@ export function renderAsciiLily({
   ctx.textBaseline = 'middle';
 
   const isFullyRevealed = m >= 0.999;
-  const crestIndices: number[] = [];
-  const shimmerHighlightIndices: number[] = [];
+  const crestIndices = reusableCrestIndices;
+  const shimmerHighlightIndices = reusableShimmerIndices;
+  crestIndices.length = 0;
+  shimmerHighlightIndices.length = 0;
 
   for (let b = 0; b < grid.buckets.length; b += 1) {
     const indices = grid.buckets[b];

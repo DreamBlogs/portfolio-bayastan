@@ -462,3 +462,16 @@ test('Phase C: EN/RU localization, placeholder filtering, and optional project/c
   assert.equal(configuredCaps.hasRepoUrl, true);
   assert.equal(configuredCaps.hasLiveUrl, true);
 });
+
+test('Phase D: SEO & Open Graph tags exist in index.html without fabricated domain or OG image', () => {
+  const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  assert.ok(html.includes('property="og:type"'));
+  assert.ok(html.includes('property="og:title"'));
+  assert.ok(html.includes('property="og:description"'));
+  assert.ok(html.includes('property="og:locale" content="en_US"'));
+  assert.ok(html.includes('name="twitter:card"'));
+  assert.ok(html.includes('rel="icon" type="image/svg+xml" href="/favicon.svg"'));
+  // Must not hardcode an invented domain or fictional og:image
+  assert.equal(html.includes('property="og:url"'), false);
+  assert.equal(html.includes('property="og:image"'), false);
+});

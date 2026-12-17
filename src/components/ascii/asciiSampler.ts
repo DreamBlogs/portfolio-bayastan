@@ -326,32 +326,40 @@ export function preloadAsciiLilyGrid(
   maskSrc: string,
   isMobile: boolean
 ): Promise<AsciiLilyGrid> {
-  const { cols, rows } = getAdaptiveAsciiDimensions(isMobile);
-  const cacheKey = `${imageSrc}|${maskSrc}|${cols}x${rows}`;
+    const { cols, rows } = getAdaptiveAsciiDimensions(isMobile);
+  // Low-power devices use slightly lighter desktop resolution while preserving aspect
+  const effectiveCols = !isMobile &&
+    typeof navigator !== 'undefined' &&
+    typeof navigator.hardwareConcurrency === 'number' &&
+    navigator.hardwareConcurrency <= 4
+    ? 200
+    : cols;
+  const effectiveRows = effectiveCols === 200 ? 66 : rows;
+  const cacheKey = `${imageSrc}|${maskSrc}|${effectiveCols}x${effectiveRows}`;
   const existing = gridCache.get(cacheKey);
   if (existing) return existing;
 
   const job = Promise.all([loadHtmlImage(imageSrc), loadHtmlImage(maskSrc)]).then(
     ([img, mask]) => {
       const sampleCanvas = document.createElement('canvas');
-      sampleCanvas.width = cols;
-      sampleCanvas.height = rows;
+      sampleCanvas.width = effectiveCols;
+      sampleCanvas.height = effectiveRows;
       const ctx = sampleCanvas.getContext('2d', { willReadFrequently: true });
       if (!ctx) {
-        return { cols, rows, cells: [], buckets: [] };
+        return { cols: effectiveCols, rows: effectiveRows, cells: [], buckets: [] };
       }
 
-      ctx.clearRect(0, 0, cols, rows);
-      ctx.drawImage(img, 0, 0, cols, rows);
-      const imageRgba = ctx.getImageData(0, 0, cols, rows).data;
+      ctx.clearRect(0, 0, effectiveCols, effectiveRows);
+      ctx.drawImage(img, 0, 0, effectiveCols, effectiveRows);
+      const imageRgba = ctx.getImageData(0, 0, effectiveCols, effectiveRows).data;
 
-      ctx.clearRect(0, 0, cols, rows);
-      ctx.drawImage(mask, 0, 0, cols, rows);
-      const maskRgba = ctx.getImageData(0, 0, cols, rows).data;
+      ctx.clearRect(0, 0, effectiveCols, effectiveRows);
+      ctx.drawImage(mask, 0, 0, effectiveCols, effectiveRows);
+      const maskRgba = ctx.getImageData(0, 0, effectiveCols, effectiveRows).data;
 
       return buildAsciiGridFromPixels({
-        cols,
-        rows,
+        cols: effectiveCols,
+        rows: effectiveRows,
         imageRgba,
         maskRgba,
       });

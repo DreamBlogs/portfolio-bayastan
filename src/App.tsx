@@ -9,7 +9,7 @@ import { ContactSection } from './components/sections/ContactSection.tsx';
 
 export function App() {
   const { profile, lilyStages, projects, skills } = portfolioData;
-  const { locale, setLocale, ui } = useLocale();
+  const { locale, setLocale, ui } = useLocale(profile.seo);
   const activeSection = useActiveSection();
 
   return (

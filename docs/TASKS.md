@@ -1,17 +1,27 @@
 # Spring to Digital — Tasks & Acceptance Criteria
 
-## 1. Implementation Checklist
-- [x] Update `AGENTS.md` and `docs/*.md` to "Spring to Digital" architecture.
-- [x] Regenerate clean natural-lily-only `public/images/lily-mask.png` while preserving `public/images/lily-nature.jpeg` and keeping `public/images/lily-tech.jpeg` as reference.
-- [x] Implement pure procedural wind simulation (`src/components/atmosphere/windSimulation.ts`).
-- [x] Implement 3-DOF botanical sakura petal particle system with smooth scroll-driven petal-to-ASCII glyph morphing (`src/components/atmosphere/sakuraSystem.ts`, `AtmosphereCanvas.tsx`).
-- [x] Implement one-time luminance/color/contour ASCII lily precomputation and living Canvas 2D renderer (`src/components/ascii/asciiSampler.ts`, `asciiLilyRenderer.ts`, `AsciiLilyCanvas.tsx`).
-- [x] Integrate progressive photo-to-ASCII scroll controller, center-to-right glide, foreground/background sakura layers, visibility pausing, and reduced-motion static fallback (`EvolutionStage.tsx`, `LilyTransformFrame.tsx`, `evolutionMath.ts`).
-- [x] Verify desktop and mobile visual rendering, forward/reverse scroll, reduced-motion mode, unit tests, strict typecheck, and production build; commit and push to `origin/main`.
+## 1. Visual & Performance Polish Checklist
+- [x] **Phase A — Visual Fixes & Atmosphere**:
+  - Smooth vertical bottom-edge alpha dissolve on `.lily-frame` affecting both photo and ASCII layers without blurring upper petals.
+  - Localized soft-pink atmospheric halo (`.lily-halo`) behind the lily adapting subtly during digital conversion.
+  - Refined 4-tier DOF sakura atmosphere with occasional larger blurred peripheral foreground petals.
+- [x] **Phase B — Pointer Parallax & Interactive Living ASCII**:
+  - Zero-`useState` desktop fine-pointer parallax (`5–15px` across wordmark, halo, lily wrapper, and atmosphere) composed cleanly with scroll transforms; disabled on touch and reduced-motion.
+  - Localized spring-damped ASCII character repulsion (`<= 7.5px`) and temporary adjacent-density glyph shift on pointer proximity.
+  - Complete `rAF` shutoff on `AsciiLilyCanvas` while `morphProgress === 0`, waking cleanly via `asciiWakeRef`.
+- [x] **Phase C — Portfolio Showcase, Navigation & EN/RU Localization**:
+  - Expandable project showcase supporting optional detailed description, personal contribution, status, hover/focus desktop preview, tap mobile preview, and placeholder URL/asset hiding.
+  - Active section indicator, accessible `<= 680px` mobile navigation drawer, visible keyboard focus, and `visibility: hidden` guard on transparent animated columns.
+  - Centralized typed EN/RU localization persisted in `localStorage` with dynamic `document.documentElement.lang` and Cyrillic typography verification.
+  - Filtered active contacts (Email, GitHub, optional Telegram/LinkedIn) and `HEAD`-verified optional PDF resume download link.
+- [x] **Phase D — Performance Profiling, 7-Viewport Responsive/A11y Audit, SEO & Docs**:
+  - Reusable render buffers, idle pointer interaction early-exit, low-power resolution adaptation, and measured frame timings.
+  - Dynamic SEO & Open Graph metadata with optional `siteUrl` / `ogImage` gating and semantic `h1 -> h2 -> h3` hierarchy.
+  - Browser verification across `320px`, `375px`, `390px`, `768px`, `1024px`, `1440px`, and `1920px` in both `EN` and `RU`.
+  - Updated `README.md` deployment/configuration guide and `docs/*.md`.
 
 ## 2. Acceptance Criteria
-1. **Spring Atmosphere**: Delicate notched sakura petals (not circles or confetti) fall across background and foreground layers with organic wind drift, occasional gusts, 3D tumble, depth-of-field tiers, and `pointer-events: none`.
-2. **Opening Scene**: Centered natural pink lily (`lily-nature.jpeg`) sits visually in front of the thin pink-outlined `BAYASTAN` wordmark on `#000000` with zero black-rectangle occlusion outside the flower silhouette.
-3. **Scroll Transformation**: Scrolling smoothly fades `BAYASTAN`, intensifies wind, converts sakura petals into sparse floating ASCII glyphs, progressively transforms the natural lily into a recognizable living ASCII lily from core to petal tips, glides the flower rightward, and reveals Selected Work on the left—all 100% reversible on upward scroll.
-4. **Living ASCII Quality**: Uses real Canvas 2D monospace characters (`` .:-=+*#%@`` + `0 1 / \ | &`) in pink, soft white, and muted pink shades, precomputed once per resolution tier with subtle living shimmer and no chaotic glitching.
-5. **Performance & Accessibility**: Adaptive mobile particle/grid density, automatic pause when tab is hidden or stage is offscreen, full `prefers-reduced-motion` support, and direct `#projects` navigation access.
+1. **Imperceptible Stem Edge & Halo**: Cropped lower stem dissolves cleanly into `#000000` at desktop and mobile sizes; subtle localized pink blush improves depth while keeping `#000000` pure.
+2. **Composed Parallax & Interactive ASCII**: Fine-pointer movement shifts layers smoothly (`5–15px`) without breaking photo-to-ASCII registration, and gently repels nearby ASCII characters without chaotic glitching; both disable on touch and `prefers-reduced-motion`.
+3. **Bilingual Showcase & Clean Placeholders**: EN/RU switch updates UI, metadata, and `html[lang]`, persists in `localStorage`, and never displays broken placeholder links, missing screenshots, or unconfigured resumes.
+4. **7-Viewport Zero Overflow & A11y**: Zero horizontal overflow across `320px..1920px` in EN and RU, clean keyboard `Tab` order (no invisible focus targets), direct `#projects` access, and paused Canvas loops when hidden or offscreen.
