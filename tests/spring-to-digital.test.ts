@@ -113,7 +113,10 @@ test('Sakura system: adaptive desktop/mobile counts, bg/fg depth planes, and pet
   });
   const bgCount = desktopParticles.filter((p) => p.depth < 0.76).length;
   const fgCount = desktopParticles.filter((p) => p.depth >= 0.76).length;
+  const largeBokeh = desktopParticles.filter((p) => p.spriteTier === 3);
   assert.ok(bgCount > fgCount && fgCount >= 6, 'Expected both bg and fg petals');
+  assert.equal(largeBokeh.length, 3, 'Expected 3 occasional large bokeh foreground petals');
+  assert.ok(largeBokeh.every((p) => p.baseSizePx >= 28 && !p.persistsAsDigital));
 
   const persisting = desktopParticles.find((p) => p.persistsAsDigital);
   const transient = desktopParticles.find((p) => !p.persistsAsDigital);
@@ -218,6 +221,7 @@ test('Evolution controller: photo->ASCII transition, reversibility, and N=3 Fros
   const end = computeEvolutionFrame(1, 2, 'desktop');
 
   assert.equal(start.wordmark.opacity, 1);
+  assert.equal(start.halo.opacity, 1);
   assert.equal(start.asciiMorph, 0);
   assert.equal(start.photo.opacity, 1);
   assert.equal(start.photo.maskImage, 'none');
@@ -230,6 +234,7 @@ test('Evolution controller: photo->ASCII transition, reversibility, and N=3 Fros
   assert.equal(end.photo.opacity, 0);
   assert.equal(end.projects.opacity, 1);
   assert.ok(end.lily.transform.includes('22vw'));
+  assert.ok(end.halo.opacity < start.halo.opacity && end.halo.transform.includes('22vw'));
 
   // Reversibility & clamping
   assert.deepEqual(computeEvolutionFrame(-1, 2, 'desktop'), start);

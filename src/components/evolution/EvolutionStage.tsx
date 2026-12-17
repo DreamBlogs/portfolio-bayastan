@@ -50,6 +50,7 @@ export function EvolutionStage({
   const runwayRef = useRef<HTMLDivElement | null>(null);
   const bgAtmosphereRef = useRef<HTMLCanvasElement | null>(null);
   const fgAtmosphereRef = useRef<HTMLCanvasElement | null>(null);
+  const haloRef = useRef<HTMLDivElement | null>(null);
   const wordmarkRef = useRef<SVGSVGElement | null>(null);
   const cueRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
@@ -68,6 +69,12 @@ export function EvolutionStage({
 
       atmosphereProgressRef.current = f.digitalAtmosphere;
       asciiMorphRef.current = f.asciiMorph;
+
+      const halo = haloRef.current;
+      if (halo) {
+        halo.style.opacity = String(f.halo.opacity);
+        halo.style.transform = f.halo.transform;
+      }
 
       const wm = wordmarkRef.current;
       if (wm) {
@@ -121,6 +128,7 @@ export function EvolutionStage({
       <div ref={stageRootRef} className="evolution evolution--static" id="top">
         <section className="hero-static" aria-label="Introduction">
           <div className="evolution-canvas">
+            <div className="lily-halo" aria-hidden="true" />
             <div className="wordmark-wrap">
               <Wordmark text={profile.heroWordmark} />
             </div>
@@ -173,6 +181,16 @@ export function EvolutionStage({
         />
 
         <div className="evolution-canvas">
+          <div
+            ref={haloRef}
+            className="lily-halo"
+            aria-hidden="true"
+            style={{
+              opacity: initial.halo.opacity,
+              transform: initial.halo.transform,
+            }}
+          />
+
           <div className="wordmark-wrap">
             <Wordmark text={profile.heroWordmark} svgRef={wordmarkRef} />
           </div>

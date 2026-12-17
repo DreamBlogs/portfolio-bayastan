@@ -47,6 +47,8 @@ export interface EvolutionFrame {
   readonly wordmark: ElementState;
   readonly scrollCue: ElementState;
   readonly lily: ElementState;
+  /** Subtle localized atmospheric halo behind the lily adapting across scroll. */
+  readonly halo: ElementState;
   readonly photo: PhotoRetreatState;
   readonly projects: ElementState;
   readonly stages: readonly StageTransitionState[];
@@ -175,21 +177,36 @@ export function computeEvolutionFrame(
   // Lily spatial choreography (center -> right on desktop, center -> upper frame on mobile)
   const tg = easeInOutCubic(remap(p, TIMELINE.glide[0], TIMELINE.glide[1]));
   let lily: ElementState;
+  let halo: ElementState;
   if (layout === 'desktop') {
+    const shiftVw = r3(lerp(0, 22, tg));
     lily = {
       opacity: 1,
-      transform: `translate3d(${r3(lerp(0, 22, tg))}vw, 0, 0) scale(${r3(
+      transform: `translate3d(${shiftVw}vw, 0, 0) scale(${r3(
         lerp(1, 0.92, tg)
+      )})`,
+    };
+    halo = {
+      opacity: r3(lerp(1, 0.76, asciiMorph)),
+      transform: `translate3d(${shiftVw}vw, 0, 0) scale(${r3(
+        lerp(1, 0.86, asciiMorph)
       )})`,
     };
   } else {
     const td = easeInOutCubic(
       remap(p, TIMELINE.mobileDim[0], TIMELINE.mobileDim[1])
     );
+    const shiftSvh = r3(lerp(0, -17, tg));
     lily = {
       opacity: r3(lerp(1, 0.92, td)),
-      transform: `translate3d(0, ${r3(lerp(0, -17, tg))}svh, 0) scale(${r3(
+      transform: `translate3d(0, ${shiftSvh}svh, 0) scale(${r3(
         lerp(1, 0.86, tg)
+      )})`,
+    };
+    halo = {
+      opacity: r3(lerp(1, 0.72, asciiMorph)),
+      transform: `translate3d(0, ${shiftSvh}svh, 0) scale(${r3(
+        lerp(1, 0.82, asciiMorph)
       )})`,
     };
   }
@@ -208,6 +225,7 @@ export function computeEvolutionFrame(
     wordmark,
     scrollCue,
     lily,
+    halo,
     photo,
     projects,
     stages,

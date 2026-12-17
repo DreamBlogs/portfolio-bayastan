@@ -157,6 +157,22 @@
   pointer-events: none;
 }
 
+.lily-halo {
+  position: absolute;
+  z-index: 0;
+  width: min(64vw, 760px);
+  height: min(64vw, 760px);
+  background: radial-gradient(
+    ellipse 52% 48% at 50% 47%,
+    rgba(242, 160, 197, 0.085) 0%,
+    rgba(234, 138, 182, 0.048) 28%,
+    rgba(198, 102, 148, 0.018) 52%,
+    rgba(0, 0, 0, 0) 76%
+  );
+  transform-origin: 50% 47%;
+  pointer-events: none;
+}
+
 .wordmark-wrap {
   position: absolute;
   left: 50%;
@@ -200,6 +216,27 @@
   transform-origin: 50% 46%;
   will-change: transform, opacity;
   pointer-events: none;
+  /* Smooth vertical alpha dissolve eliminating the cropped lower stem & leaf edge */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000000 0%,
+    #000000 78.5%,
+    rgba(0, 0, 0, 0.86) 83%,
+    rgba(0, 0, 0, 0.56) 88%,
+    rgba(0, 0, 0, 0.22) 93.5%,
+    rgba(0, 0, 0, 0.04) 97.5%,
+    transparent 99.8%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000000 0%,
+    #000000 78.5%,
+    rgba(0, 0, 0, 0.86) 83%,
+    rgba(0, 0, 0, 0.56) 88%,
+    rgba(0, 0, 0, 0.22) 93.5%,
+    rgba(0, 0, 0, 0.04) 97.5%,
+    transparent 99.8%
+  );
 }
 
 .lily-photo-silhouette {
@@ -557,6 +594,11 @@
 
   .site-nav__links a {
     font-size: 0.8125rem;
+  }
+
+  .lily-halo {
+    width: min(96vw, 520px);
+    height: min(96vw, 520px);
   }
 
   .lily-frame {
