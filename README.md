@@ -1,55 +1,39 @@
-# Interactive Monospace & Lily Portfolio
+# BAYASTAN — Evolution (Portfolio V2)
 
-Minimalist developer portfolio combining a retro interactive CLI terminal, high-contrast ASCII-inspired structure, and a scroll-synchronized 9-layer botanical SVG lily bloom on a pure `#000000` canvas.
+Cinematic, minimalist, scroll-driven personal website built around the progressive transformation of a natural pink lily into a futuristic technological lily on a pure `#000000` canvas.
+
+## Concept & Narrative
+
+1. **Scene 1 — Nature**: Fullscreen opening composition featuring the natural pink lily (`public/images/lily-nature.jpeg`) poised in front of the outlined uppercase wordmark **BAYASTAN**, paired with unobtrusive navigation and a minimal scroll cue.
+2. **Scene 2 — Transformation**: As the visitor scrolls, **BAYASTAN** fades away while the natural lily transforms progressively into the technological lily (`public/images/lily-tech.jpeg`) through pixel-registered layers, an organic radial wavefront mask, and smooth crossfading—gliding from center stage to the right while revealing selected work on the left. All motion reverses smoothly when scrolling upward.
+3. **Scene 3 — Technology**: The technological lily rests on the right beside an editorial **Selected work** list on the left. Visitors can also jump directly to `#projects` from the top navigation without scrubbing through the scroll runway.
+4. **Editorial Sections**: Clean, readable **About**, **Skills**, and **Contact** sections styled with `Inter` for headings and prose and `JetBrains Mono` as a subtle technical accent.
 
 ## Tech Stack
 
-- **Build**: Vite
-- **UI**: React 19 + TypeScript (`strict: true`)
-- **Styling**: Native modular CSS + Custom Properties (`#000000`, `#F2A0C5`, `#FF69B4`, `#777777`, `#FFFFFF`) + self-hosted `JetBrains Mono` & `IBM Plex Mono` WOFF2 subsets
-- **Animation**: Inline 9-layer SVG driven by a zero-rerender `requestAnimationFrame` DOM ref controller (`useScrollProgress`) with `prefers-reduced-motion` support
-- **Runtime Dependencies**: Strictly `react` and `react-dom` (zero third-party UI or animation libraries, zero backend, zero database)
+- **Framework**: React 19 + TypeScript (`strict: true`) + Vite 6
+- **Runtime Dependencies**: Strictly `react` and `react-dom`
+- **Animation**: Zero-rerender `requestAnimationFrame` scroll engine mutating DOM refs (`translate3d`, `scale`, `opacity`, CSS `mask-image`) with `prefers-reduced-motion: reduce` static fallback
+- **Extensibility**: Data-driven `LilyStageDefinition[]` stage registry (`src/data/lilyStages.ts`) and $N$-stage kinematics (`src/components/evolution/evolutionMath.ts`) ready for future variants (such as a `Frost` skiing scene)
 
 ## Local Development
 
-Requires **Node.js >= 20** (tested on Node.js v22 LTS).
+Requires **Node.js >= 20** (tested with Node.js v22 LTS).
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Start local dev server
 npm run dev
-
-# 3. Run strict TypeScript check
 npm run typecheck
-
-# 4. Run deterministic unit & integration tests
 npm test
-
-# 5. Build static production bundle into dist/
 npm run build
-
-# 6. Preview production bundle locally
 npm run preview
 ```
 
-## Replacing Portfolio Placeholders
+## Editable Content Placeholders
 
-All personal copy is isolated in `src/data/` and `index.html` using `[PLACEHOLDER]` tokens:
+Personal biography, skills, projects, and contact links live in typed modules under `src/data/`:
 
-1. **`index.html`** — Replace `[YOUR_NAME]` in `<title>`.
-2. **`src/data/profile.ts`** — Replace `ownerName`, `terminalHandle`, `roleTagline`, `introSummary`, `aboutParagraphs`, `facts`, and `contacts` (`email`, `github`, `linkedin`).
-3. **`src/data/quotes.ts`** — Replace `[QUOTE_01_TEXT]`–`[QUOTE_04_TEXT]` and optional `[QUOTE_0X_SOURCE_OPTIONAL]` captions shown as the lily opens.
-4. **`src/data/skills.ts`** — Replace `[SKILL_CATEGORY_01_LANGUAGES]`..`03` and `[SKILL_0X_ITEM_X]` entries.
-5. **`src/data/projects.ts`** — Replace `[project-0X-slug]`, `[PROJECT_0X_TITLE]`, `[PROJECT_0X_YEAR]`, `[PROJECT_0X_SUMMARY]`, `stack` items, `repoUrl`, and `liveUrl`.
-
-## Documentation
-
-- [`AGENTS.md`](AGENTS.md) — Architectural and visual invariants
-- [`docs/PROJECT.md`](docs/PROJECT.md) — Scope, sections, and terminal command spec
-- [`docs/DESIGN.md`](docs/DESIGN.md) — Palette, WCAG contrast ratios, and responsive grid
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Zero-rerender scroll boundary and file map
-- [`docs/ANIMATION.md`](docs/ANIMATION.md) — 9-layer SVG kinematics and quote envelopes
-- [`docs/TASKS.md`](docs/TASKS.md) — Milestones (`M1`–`M6`) and verification criteria
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) — Architectural Decision Records
+- `src/data/profile.ts` — `ownerName`, `roleTagline`, `introSummary`, `aboutParagraphs`, `facts`, and `contacts`
+- `src/data/projects.ts` — `slug`, `title`, `year`, `summary`, `stack`, `repoUrl`, and optional `liveUrl`
+- `src/data/skills.ts` — `category` and `items`
+- `src/data/lilyStages.ts` — ordered lily variant descriptors (`nature`, `tech`)

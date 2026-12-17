@@ -1,41 +1,11 @@
-# Technical Architecture
+# Technical Architecture — Portfolio V2
 
-## 1. Stack Evaluation & Selection
+## 1. Stack & Principles
+- **Framework**: React 19 + TypeScript (`strict: true`) + Vite 6.
+- **Runtime Dependencies**: Strictly `react` and `react-dom` (zero WebGL/Three.js, zero GSAP/Framer Motion, zero CSS frameworks).
+- **Rendering Strategy**: Hardware-accelerated HTML/CSS (`translate3d`, `scale`, `opacity`, CSS `mask-image`) driven imperatively via `requestAnimationFrame` DOM refs (`0` React re-renders during scrolling, `0%` CPU when idle).
 
-| Technology | Decision | Rationale |
-| :--- | :--- | :--- |
-| **Vite** | **Adopt** | Fast dev server, native TypeScript/CSS bundling, clean static `dist/` output requiring no server runtime. |
-| **React** | **Adopt** | Declarative state management for the interactive terminal history and clean component boundaries for sections, while allowing ref-based DOM bypass for scroll animation. |
-| **TypeScript** | **Adopt (`strict`)** | Enforces schemas for placeholder content, scroll keyframe intervals, and terminal commands at compile time with zero runtime cost. |
-| **Native CSS** | **Adopt** | Plain modular CSS + Custom Properties covers a minimalist black/monospace UI completely without Tailwind or CSS-in-JS runtime overhead. |
-| **Inline SVG** | **Adopt** | Resolution-independent vector artwork, tiny file size, accessible DOM nodes, and hardware-accelerated `<g>` group transforms. |
-| **HTML5 Canvas** | **Omit** | Unnecessary for `< 25` vector botanical layers; Canvas adds HiDPI scaling boilerplate, continuous redraw management, and worse accessibility. |
-| **GSAP / Framer Motion** | **Omit** | A custom ~60-line `requestAnimationFrame` hook eliminates 35–120 KB of dependency weight and gives full deterministic control over scroll mapping. |
-
-## 2. High-Level System Diagram
-
-```text
-                        +----------------------------+
-                        |   Static Typed Data Layer  |
-                        | src/data/{profile,quotes,  |
-                        |     skills,projects}.ts    |
-                        +-------------+--------------+
-                                      |
-                 +--------------------+--------------------+
-                 |                                         |
-                 v                                         v
-   +---------------------------+             +---------------------------+
-   |    Scroll Bloom Stage     |             |  Content & CLI Interface  |
-   |                           |             |                           |
-   | useScrollProgress (rAF)   |             |  Terminal.tsx             |
-   |   -> mutates DOM refs     |             |   -> commands.ts (pure)   |
-   |      directly (0 renders) |             |                           |
-   |   -> LilySvg.tsx (<g>s)   |             |  Sections (01..05)        |
-   |   -> QuoteOverlay.tsx     |             |   -> semantic HTML        |
-   +---------------------------+             +---------------------------+
-```
-
-## 3. Proposed Directory Structure
+## 2. Directory Structure
 
 ```text
 portfolio/
@@ -52,71 +22,53 @@ portfolio/
 │   ├── TASKS.md
 │   └── DECISIONS.md
 ├── public/
-│   └── fonts/                      # Self-hosted WOFF2 JetBrains Mono & IBM Plex Mono
+│   ├── favicon.svg
+│   ├── fonts/                      # Self-hosted Inter & JetBrains Mono WOFF2 subsets
+│   └── images/
+│       ├── lily-nature.jpeg        # Original 2720x1530 natural lily photograph
+│       ├── lily-tech.jpeg          # Original 2720x1530 technological lily photograph
+│       └── lily-mask.png           # Anti-aliased 16:9 silhouette alpha mask (16 KB)
 └── src/
-    ├── main.tsx                    # React root mount
-    ├── App.tsx                     # Page composition (LilyStage + Terminal + Sections)
+    ├── main.tsx
+    ├── App.tsx                     # SiteNav + EvolutionExperience (Scenes 1-3) + About/Skills/Contact
     ├── types/
-    │   └── portfolio.ts            # Content, QuoteRange, Command, and LayerTransform types
-    ├── data/                       # Single source of truth (placeholder tokens until populated)
-    │   ├── profile.ts              # Intro, About, Contact data
-    │   ├── quotes.ts               # Scroll-timed quotes (left/right, [start, end] ranges)
-    │   ├── skills.ts               # Categorized skills
-    │   └── projects.ts             # Project entries
+    │   └── portfolio.ts            # PortfolioData & extensible LilyVariantStage types
+    ├── data/
+    │   ├── index.ts
+    │   ├── lilyStages.ts           # Ordered stage registry: ['nature', 'tech'] (extensible for 'frost')
+    │   ├── profile.ts              # Owner bio, facts, and contact placeholders
+    │   ├── projects.ts             # Selected projects data
+    │   └── skills.ts               # Categorized skills data
     ├── styles/
-    │   ├── reset.css               # Box-sizing, margin reset, pure #000000 html/body
-    │   ├── tokens.css              # Palette, font stacks, spacing scale
-    │   └── app.css                 # Layout grids, section rhythm, terminal & reduced-motion rules
+    │   ├── fonts.css               # @font-face declarations for Inter & JetBrains Mono
+    │   ├── tokens.css              # Palette, editorial type scale, and spacing tokens
+    │   ├── reset.css               # Pure #000000 base reset
+    │   └── app.css                 # Sticky evolution stage, masks, editorial sections, responsive rules
     ├── hooks/
-    │   ├── useScrollProgress.ts    # Passive scroll/resize -> rAF -> callback(progress)
-    │   └── useReducedMotion.ts     # Reactive prefers-reduced-motion media query
+    │   ├── useReducedMotion.ts     # Reactive prefers-reduced-motion media query
+    │   └── useScrollProgress.ts    # Passive scroll/resize -> rAF lerp -> direct DOM callback
     └── components/
-        ├── lily/
-        │   ├── LilyStage.tsx       # Tall scroll track (e.g. 350vh) + 100dvh sticky frame
-        │   ├── LilySvg.tsx         # Layered inline SVG forwarding group refs
-        │   ├── lilyMath.ts         # Pure math functions: clamp, remap, ease, layer transforms
-        │   └── QuoteOverlay.tsx    # Ref-driven quote opacity/translate elements
-        ├── terminal/
-        │   ├── Terminal.tsx        # Stateful shell UI (history, input, aria-live log)
-        │   └── commands.ts         # Pure command dispatcher: (rawInput, data) => CommandResult
+        ├── layout/
+        │   └── SiteNav.tsx         # Minimal unobtrusive editorial navigation
+        ├── evolution/
+        │   ├── evolutionMath.ts    # Pure multi-stage kinematics, mask radii, and scene envelopes
+        │   ├── LilyLayerStack.tsx  # Synchronized pixel-registered lily image stack + mask layers
+        │   └── EvolutionStage.tsx  # Unified sticky Scene 1-2-3 container + Scene 3 Projects column
         └── sections/
-            ├── IntroHeader.tsx     # Minimal top status bar / intro line
-            ├── AboutSection.tsx    # 02 // ABOUT
-            ├── SkillsSection.tsx   # 03 // SKILLS
-            ├── ProjectsSection.tsx # 04 // PROJECTS
-            └── ContactSection.tsx  # 05 // CONTACT
+            ├── ProjectsList.tsx    # Editorial Selected Work list (rendered in Scene 3 left column)
+            ├── AboutSection.tsx    # Editorial About section
+            ├── SkillsSection.tsx   # Editorial Skills section
+            └── ContactSection.tsx  # Editorial Contact section & minimal footer
 ```
 
-## 4. Key Architectural Boundaries
+## 3. Extensible Multi-Stage Architecture (`lilyStages.ts` & `evolutionMath.ts`)
+To prepare cleanly for a future **Frost** scene (skiing & ski instructor certification) without premature implementation:
+1. `LILY_STAGES` in `src/data/lilyStages.ts` defines an ordered array of `LilyStageDefinition` objects (`nature` at index `0`, `tech` at index `1`).
+2. `computeEvolutionFrame(progress, stageCount, isMobile)` in `src/components/evolution/evolutionMath.ts` is parameterized over `stageCount >= 2`:
+   - Computes continuous per-stage blend weights and radial/wavefront reveal mask radii (`maskInnerPct`, `maskOuterPct`, `crossfadeOpacity`) between consecutive stages $i \to i+1$.
+   - Computes hero wordmark fade, scroll cue fade, lily spatial translation (`translateX`, `translateY`, `scale`), and portfolio column entrance.
+3. Adding `frost` later requires only appending the `frost` stage descriptor to `LILY_STAGES` and adding its corresponding content block—no rewrite of `LilyLayerStack` or `useScrollProgress`.
 
-### 4.1 Zero-Rerender Scroll Pipeline
-`App.tsx` and `LilySvg.tsx` **must not** store continuous scroll progress in React `useState`.
-- `useScrollProgress` attaches `{ passive: true }` listeners to `window` `scroll` and `resize`.
-- On scroll, it schedules a single `requestAnimationFrame` loop that reads scroll offset, interpolates toward target progress $p \in [0, 1]$, and invokes an imperative subscriber callback.
-- The subscriber applies transforms directly to SVG `<g>` DOM refs and quote container refs (`el.style.transform`, `el.style.opacity`).
-- When $|p_{\text{target}} - p_{\text{current}}| < 0.0005$, the loop snaps to $p_{\text{target}}$ and cancels itself—consuming **0% CPU** while idle.
-
-### 4.2 Pure Functional Core for Testability
-Two critical modules remain 100% pure TypeScript functions with zero DOM or React imports:
-1. `src/components/lily/lilyMath.ts`: Given $p \in [0, 1]$, returns exact rotation, scale, translation, and opacity numbers for each petal group and quote slot.
-2. `src/components/terminal/commands.ts`: Given an input string (e.g., `"projects"`) and the `PortfolioData` object, returns structured output lines or a `CLEAR` action signal.
-
-Because both modules are pure functions, they can be verified deterministically via automated scripts or unit tests without spinning up a browser or AI evaluator.
-
-### 4.3 Hybrid Narrative + Terminal Flow
-To balance poetic storytelling with immediate utility:
-1. **Top of page (`LilyStage`)**: Displays the minimal `01 // INTRODUCTION` terminal header, closed lily bud, and scroll cue. Scrolling through the track blooms the lily and reveals quotes.
-2. **Below the bloom stage**: The **Interactive Terminal** sits prominently before (or alongside) the remaining minimalist scrollable sections (`02 // ABOUT`, `03 // SKILLS`, `04 // PROJECTS`, `05 // CONTACT`).
-   - Visitors who prefer scrolling read all sections naturally with zero CLI friction.
-   - Visitors who type `about`, `skills`, `projects`, or `contact` receive formatted CLI output immediately (plus optional `--jump` or anchor links to the full section).
-
-## 5. Technical & Accessibility Risk Register
-
-| Risk | Severity | Root Cause | Architectural Mitigation |
-| :--- | :--- | :--- | :--- |
-| **Mobile SVG jank** | High | Animating SVG path `d`, `filter` blurs, or `stroke-dashoffset` forces CPU rasterization per frame. | Animate **only** `<g>` `transform` (`translate3d`, `rotate`, `scale`) and `opacity`; use crisp strokes and opaque `#000000` fills for occlusion. |
-| **Mobile URL bar jump** | Medium | Dynamic address bar hide/show changes `window.innerHeight` mid-scroll, causing $p$ spikes. | Measure track height against stable `svh` / cached container dimensions updated via width-gated `ResizeObserver`. |
-| **React scroll thrashing** | High | Updating React state at 60–120Hz causes frame drops on lower-end devices. | Strict ref-based DOM mutation inside `rAF`; zero React re-renders during scroll. |
-| **Terminal keyboard trap** | Medium | Auto-focused `<input>` captures `Space`/arrows and opens mobile virtual keyboard unexpectedly. | Require explicit click or `/` shortcut to focus; `Escape` blurs; `font-size: 1rem` prevents iOS Safari zoom. |
-| **Font reflow (CLS)** | Low-Med | Fallback system monospace width differs from `JetBrains Mono`, shifting ASCII alignment. | Self-host `.woff2` files and `<link rel="preload">` primary weight in `index.html`. |
-| **Motion sensitivity** | Medium | Continuous multi-axis petal motion may trigger vestibular discomfort. | Respect `prefers-reduced-motion: reduce` by rendering the open bloom immediately (or discrete non-animated state) and keeping quotes statically legible. |
+## 4. Image Loading & CLS Prevention
+- Both `lily-nature.jpeg` and `lily-tech.jpeg` declare explicit `width={2720}` and `height={1530}` attributes inside an `aspect-ratio: 2720 / 1530` container so layout dimensions are locked before bytes arrive (`CLS = 0`).
+- `lily-nature.jpeg` loads with `fetchPriority="high"` and `decoding="async"` for instant Scene 1 LCP; `lily-tech.jpeg` pre-decodes eagerly in the same container (`loading="eager"`, `decoding="async"`) so the very first scroll frame of Scene 2 already has GPU-resident texture data with zero pop-in.

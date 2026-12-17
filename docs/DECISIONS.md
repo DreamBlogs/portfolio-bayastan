@@ -2,47 +2,39 @@
 
 ## ADR-001: Pure Static Frontend with Vite + React + TypeScript
 - **Status**: Accepted
-- **Context**: The portfolio requires an interactive terminal and a scroll-synchronized botanical animation, with no dynamic user-generated data or authentication.
-- **Decision**: Build a static client-side SPA using Vite, React, and TypeScript (`strict: true`), with zero backend and zero database.
-- **Consequences**:
-  - Instant static hosting anywhere (GitHub Pages, Cloudflare Pages, Vercel, Netlify) at zero cost and zero attack surface.
-  - Content updates require editing `src/data/*.ts` and rebuilding.
+- **Decision**: Static SPA built with Vite, React 19, and TypeScript (`strict: true`), restricted to `react` and `react-dom` at runtime with no backend or database.
 
-## ADR-002: Layered Inline SVG over HTML5 Canvas
-- **Status**: Accepted
-- **Context**: The centerpiece lily must scale sharply across mobile and 4K displays, match a crisp high-contrast vector/ASCII aesthetic, and animate smoothly with scroll.
-- **Decision**: Use a single inline React `<svg>` structured into 9 semantic `<g>` layers rather than `<canvas>` or WebGL.
-- **Consequences**:
-  - Infinite vector sharpness on Retina/HiDPI displays without manual `devicePixelRatio` buffer resizing.
-  - Native DOM accessibility (`<title>`, `<desc>`) and direct CSS token inheritance (`var(--color-primary)`).
-  - Restricts animation effects to affine group transforms (`translate`, `rotate`, `scale`) and `opacity`—sufficient for ~9 botanical layers, whereas particle effects (out of scope) would require Canvas later.
+## ADR-002 (Superseded by ADR-007): Layered Inline SVG Lily (V1)
+- **Status**: Superseded by ADR-007 in Portfolio V2.
 
-## ADR-003: Ref-Based `requestAnimationFrame` Loop over Animation Libraries
-- **Status**: Accepted
-- **Context**: Libraries like GSAP ScrollTrigger or Framer Motion add 35–120 KB to the bundle, while naive React `useState` scroll listeners cause 60Hz re-render bottlenecks.
-- **Decision**: Implement a ~60-line `useScrollProgress` hook using `{ passive: true }` scroll listeners, exponential frame-rate-independent lerp smoothing, direct DOM `ref` style mutations, and automatic loop termination when idle.
-- **Consequences**:
-  - Zero third-party animation dependencies and `< 80 KB` total JS/CSS bundle.
-  - Zero React re-renders during scrolling and 0% CPU consumption when stationary.
-  - Requires keeping transform math cleanly isolated in `src/components/lily/lilyMath.ts`.
+## ADR-003: Ref-Based `requestAnimationFrame` Scroll Pipeline
+- **Status**: Accepted (Retained in V2)
+- **Decision**: Use `{ passive: true }` scroll listeners + frame-rate-independent exponential lerp inside `requestAnimationFrame` writing directly to DOM element refs, halting at 0% CPU when settled.
 
-## ADR-004: Native Modular CSS + Custom Properties over CSS Frameworks
-- **Status**: Accepted
-- **Context**: The visual design strictly limits colors to 5 hex values, uses 100% monospace fonts, and forbids cards, gradients, and decorative UI components.
-- **Decision**: Use plain CSS (`reset.css`, `tokens.css`, `app.css`) with CSS Custom Properties; do not install Tailwind CSS, styled-components, or UI component libraries.
-- **Consequences**:
-  - Minimal CSS payload (`< 5 KB` gzipped), zero build-plugin friction, and strict centralized enforcement of the 5-color palette.
+## ADR-004: Native Modular CSS + Custom Properties
+- **Status**: Accepted (Updated in V2 for editorial typography & mask variables)
+- **Decision**: Use plain CSS with Custom Properties and self-hosted WOFF2 fonts (`Inter` + `JetBrains Mono`) without CSS frameworks.
 
-## ADR-005: Hybrid Scroll Narrative + Shared-Data Interactive Terminal
-- **Status**: Accepted (Pending Owner Confirmation)
-- **Context**: The site must combine a scroll-blooming lily, 5 portfolio sections, and an interactive terminal (`help`, `about`, `projects`, `skills`, `contact`, `clear`). Terminal-only portfolios often alienate mobile users and quick scanners, while hiding the terminal diminishes the retro CLI identity.
-- **Decision**: Place the sticky `LilyStage` at the top, followed by an inline **Interactive Terminal** and the **5 minimalist scrollable sections**, both reading from the exact same `src/data/` modules.
-- **Consequences**:
-  - Every visitor can read the full portfolio effortlessly by scrolling on mobile or desktop, while technical visitors can interact via CLI commands without data duplication.
+## ADR-005 (Superseded by ADR-008): Hybrid Terminal Interface (V1)
+- **Status**: Superseded by ADR-008 in Portfolio V2.
 
 ## ADR-006: Placeholder-Only Data Isolation
+- **Status**: Accepted (Retained in V2)
+- **Decision**: Keep all biography, skills, projects, and contact links isolated in typed `src/data/` modules without inventing personal details.
+
+## ADR-007: Pixel-Registered Photographic Lily Stack with Silhouette & Wavefront Masks (V2)
 - **Status**: Accepted
-- **Context**: Personal bio, quotes, skills, projects, and contact details belong exclusively to the portfolio owner and must not be fabricated during planning or scaffolding.
-- **Decision**: Isolate all user-facing copy inside `src/data/{profile,quotes,skills,projects}.ts` behind strict TypeScript interfaces, populated initially with explicit `[PLACEHOLDER]` tokens.
-- **Consequences**:
-  - The owner can populate or update their entire portfolio by editing 4 small data files without touching component or animation code.
+- **Context**: V2 centers on transforming the natural pink lily photograph (`lily-nature.jpeg`) into the futuristic technological lily photograph (`lily-tech.jpeg`), with the natural lily positioned visually in front of the outlined `BAYASTAN` wordmark on pure `#000000`.
+- **Decision**:
+  1. Render untouched `lily-nature.jpeg` and `lily-tech.jpeg` (`2720x1530`) inside a single shared `16:9` `.lily-frame` container masked by a lossless 16 KB silhouette alpha mask (`public/images/lily-mask.png`) so `BAYASTAN` sits behind the petals with zero black-box occlusion and zero outline bleed-through.
+  2. Drive the nature-to-technology metamorphosis using a synchronized radial alpha mask wavefront (`--reveal-inner`, `--reveal-mid`, `--reveal-outer`) + eased opacity on the registered tech layer, applying spatial `translate3d`/`scale` only to the shared parent frame to guarantee zero misalignment.
+
+## ADR-008: Editorial Visual Direction & Removal of Interactive Terminal (V2)
+- **Status**: Accepted
+- **Context**: V2 transitions from a retro ASCII terminal concept to a cinematic, premium editorial experience with natural human-readable labels.
+- **Decision**: Remove the terminal component, command parser, keyboard shortcuts, and CLI prefixes completely. Adopt `Inter` for expressive headings and body text, retain `JetBrains Mono` strictly as a subtle metadata accent, and display Selected Work as an editorial project list beside the technological lily in Scene 3.
+
+## ADR-009: Data-Driven Multi-Stage Registry for Future `Frost` Scene Extensibility (V2)
+- **Status**: Accepted
+- **Context**: Future versions will introduce additional lily variants, starting with a **Frost** scene representing skiing and ski instructor certification.
+- **Decision**: Model lily variants as an ordered `LilyStageDefinition[]` registry (`['nature', 'tech']` today) and parameterize `evolutionMath.ts` over $N \ge 2$ stages so appending `'frost'` later requires no changes to the scroll/mask rendering engine.

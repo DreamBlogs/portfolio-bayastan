@@ -1,12 +1,12 @@
 import type { ProfileData } from '../types/portfolio.ts';
 
 /**
- * Editable owner profile & contact placeholders.
- * Replace every [PLACEHOLDER] value below with your actual information.
+ * Editable owner profile & contact data.
+ * Replace [PLACEHOLDER] tokens below with your personal details.
  */
 export const profileData: ProfileData = {
+  heroWordmark: 'BAYASTAN',
   ownerName: '[YOUR_NAME]',
-  terminalHandle: '[YOUR_TERMINAL_HANDLE]',
   roleTagline: '[YOUR_ROLE_OR_SPECIALTY_TAGLINE]',
   introSummary:
     '[YOUR_INTRO_SUMMARY — replace with a 1-2 sentence introduction about your craft and engineering philosophy.]',
@@ -15,27 +15,27 @@ export const profileData: ProfileData = {
     '[YOUR_ABOUT_PARAGRAPH_2 — replace with your approach to software architecture, minimalism, or current areas of exploration.]',
   ],
   facts: [
-    { label: 'location', value: '[YOUR_LOCATION]' },
-    { label: 'focus', value: '[YOUR_PRIMARY_FOCUS]' },
-    { label: 'status', value: '[YOUR_AVAILABILITY_STATUS]' },
+    { label: 'Location', value: '[YOUR_LOCATION]' },
+    { label: 'Focus', value: '[YOUR_PRIMARY_FOCUS]' },
+    { label: 'Availability', value: '[YOUR_AVAILABILITY_STATUS]' },
   ],
   contacts: [
     {
       id: 'email',
-      label: 'email',
+      label: 'Email',
       value: '[YOUR_EMAIL_ADDRESS]',
       href: 'mailto:[YOUR_EMAIL_ADDRESS]',
     },
     {
       id: 'github',
-      label: 'github',
+      label: 'GitHub',
       value: 'github.com/[YOUR_GITHUB_USERNAME]',
       href: 'https://github.com/[YOUR_GITHUB_USERNAME]',
       external: true,
     },
     {
       id: 'linkedin',
-      label: 'linkedin',
+      label: 'LinkedIn',
       value: 'linkedin.com/in/[YOUR_LINKEDIN_HANDLE]',
       href: 'https://linkedin.com/in/[YOUR_LINKEDIN_HANDLE]',
       external: true,

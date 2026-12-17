@@ -1,69 +1,39 @@
-# Visual Design System
+# Visual Design System — Portfolio V2
 
-## 1. Aesthetic Principles
-- **Void-first minimalism**: Pure `#000000` background everywhere; the screen boundary disappears into negative space.
-- **Strict monospace**: Every character—headings, quotes, terminal prompts, body text, and metadata—uses monospace typography.
-- **Anti-chrome**: No cards, no rounded containers, no drop shadows, no CSS gradients, and no decorative borders.
-- **ASCII structural cues**: Visual separation relies on generous whitespace reinforced sparingly by plain characters (`//`, `>`, `---`, `[01]`, `│`, `+`).
+## 1. Aesthetic Direction
+- **Cinematic & Editorial**: Pure `#000000` void canvas, soft pink accents, monumental display typography, and generous negative space.
+- **Photographic Centerpiece**: The natural and technological pink lilies remain the unmistakable focal anchor across Scenes 1–3.
+- **Restrained Chrome**: Minimal navigation, hairline dividers (`rgba(242, 160, 197, 0.16)` / `#262626` structural rules), zero generic portfolio cards, zero heavy boxes, and zero decorative clutter.
 
-## 2. Color Palette & Accessibility Contrast
-All colors are defined exclusively as CSS Custom Properties in `src/styles/tokens.css`.
+## 2. Color Tokens (`src/styles/tokens.css`)
 
-| Token | Hex | Contrast vs `#000000` | WCAG Rating | Permitted Usage |
-| :--- | :--- | :--- | :--- | :--- |
-| `--bg-void` | `#000000` | 1.0:1 | Base | Global page, stage, and terminal background; opaque petal occlusion fills. |
-| `--color-primary` | `#F2A0C5` | **10.7:1** | AAA | Lily petal strokes/fills, section indices, prompt labels, primary accents. |
-| `--color-accent` | `#FF69B4` | **7.5:1** | AAA | Terminal cursor, active focus indicators, lily stamen/core highlights, link hover states. |
-| `--color-white` | `#FFFFFF` | **21.0:1** | AAA | Primary headings, body copy, quote text, user-typed terminal input. |
-| `--color-muted` | `#777777` | **4.68:1** | AA | Timestamps, command hints, ASCII dividers, secondary captions. |
-
-> **Accessibility Rule**: Never darken `--color-muted` below `#767676` for readable text, as `#777777` sits just above the WCAG AA 4.5:1 threshold against `#000000`. Avoid lowering text opacity when dimming; use `--color-muted` instead so contrast remains predictable.
+| Token | Value | Contrast vs `#000000` | Role |
+| :--- | :--- | :--- | :--- |
+| `--bg-void` | `#000000` | 1.0:1 | Pure black page and stage canvas. |
+| `--color-primary` | `#F2A0C5` | **10.7:1** (AAA) | `BAYASTAN` hairline outline, interactive links, active highlights, subtle technical accents. |
+| `--color-accent` | `#FAD1E6` | **14.8:1** (AAA) | Hover luminance, transformation wavefront highlight, focus-visible ring. |
+| `--color-white` | `#FFFFFF` | **21.0:1** (AAA) | Primary editorial headings and project titles. |
+| `--color-body` | `#D4D4D8` | **13.9:1** (AAA) | Long-form body copy and project descriptions for comfortable reading on pure black. |
+| `--color-muted` | `#8E8E93` | **6.3:1** (AA+) | Secondary labels, years, subtle navigation items, scroll hint. |
+| `--border-hairline` | `rgba(242, 160, 197, 0.18)` | Decorative rule | Delicate editorial section and project separators. |
 
 ## 3. Typography
-- **Font Families**:
-  - `--font-mono-ui`: `'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (used for terminal I/O, headings, navigation, metadata, and ASCII markers).
-  - `--font-mono-prose`: `'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace` (used for quotes and longer section prose).
-- **Font Loading**:
-  - Prefer self-hosted subsetted `.woff2` files (`Regular 400`, `Medium 500`, `Italic 400` for quotes) preloaded in `index.html` to eliminate Cumulative Layout Shift (CLS) caused by character-width (`ch`) differences.
-- **Type Scale (Fluid / Rem)**:
-  - `--text-xs`: `0.75rem` (`12px`) — ASCII coordinates, scroll progress indicator, subtle hints.
-  - `--text-sm`: `0.875rem` (`14px`) — Secondary metadata, terminal timestamps, tags.
-  - `--text-base`: `1rem` (`16px`) — Body prose, terminal input (`>= 16px` prevents iOS Safari auto-zoom on focus).
-  - `--text-lg`: `1.125rem` (`18px`) — Flanking bloom quotes, project titles.
-  - `--text-xl`: `clamp(1.25rem, 2.2vw, 1.75rem)` — Section headers (`01 // INTRODUCTION`).
-- **Measure**: Constrain prose lines to `60ch–68ch` (`line-height: 1.65`) for comfortable reading on high-contrast black.
+- **Primary Editorial Sans (`--font-sans`)**: `'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif` (self-hosted WOFF2 subsets `400`, `500`, `600`, `700` for Latin & Cyrillic).
+  - Used for navigation, section headings, project titles, and all body prose.
+- **Technical Accent Mono (`--font-mono`)**: `'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace` (self-hosted WOFF2 subsets `400`, `500`).
+  - Used sparingly for project years, technology stack tags, and subtle scene captions.
+- **Hero Wordmark (`BAYASTAN`)**:
+  - Rendered via crisp inline `<svg>` uppercase display lettering spanning `min(92vw, 1280px)`, `fill: transparent`, `stroke: var(--color-primary)`, `stroke-width: 1.25px` (`vector-effect: non-scaling-stroke`), positioned at `z-index: 1` directly behind the masked lily photograph (`z-index: 2`).
 
-## 4. Spatial System & Responsive Layout
+## 4. Spatial Composition & Responsive Adaptation
 
-### Spacing Rhythm
-- Section vertical padding: `clamp(5rem, 12vh, 9rem)` to preserve generous negative space.
-- Content max-width: `72rem` (`1152px`) centered container for the bloom stage; `68ch` aligned column for reading sections and terminal log.
+### Desktop (`>= 960px`)
+- **Top Navigation**: Fixed minimal bar (`padding: 1.5rem 3rem`) with subtle `Bayastan` home link on left and `Work`, `About`, `Skills`, `Contact` on right.
+- **Scene 1 (Nature)**: Centered natural lily (`width: min(76vw, 980px)` in 16:9 frame) overlapping in front of the centered `BAYASTAN` outlined wordmark; minimal `Scroll` indicator at bottom center.
+- **Scene 2 -> Scene 3 (Transformation -> Technology)**:
+  - The lily translates smoothly to the right (`translateX(22vw) scale(0.92)`), resting cleanly in the right half of the viewport.
+  - On the left half (`max-width: 34rem`, `padding-left: clamp(2rem, 6vw, 5rem)`), the **Selected Work** editorial list fades/glides into view and scrolls naturally while the technological lily remains sticky on the right.
 
-### Desktop Bloom Stage (`>= 768px`)
-```text
-+-----------------------------------------------------------------------+
-| > [OWNER_NAME] // portfolio                              [scroll 00%] |
-|                                                                       |
-|   "Left quote appears          (  LILY   )                            |
-|    in negative space."         (  SVG    )          "Right quote      |
-|                                (  STAGE  )           balances stage." |
-|                                     |                                 |
-|                              [ scroll down ]                          |
-+-----------------------------------------------------------------------+
-```
-- Three-zone CSS grid inside a `100dvh` sticky viewport:
-  - Left quote column: `minmax(18ch, 26ch)`, right-aligned or left-aligned with ample gutter.
-  - Center lily stage: `minmax(260px, 440px)`, aspect-ratio `1 / 1.15`, dead center.
-  - Right quote column: `minmax(18ch, 26ch)`.
-
-### Mobile Bloom Stage (`< 768px`)
-- Side-by-side columns collapse into a vertical three-row `100svh` sticky flex/grid container:
-  1. **Top header + upper quote slot** (reserved min-height `4.5rem` so appearing quotes never push the flower).
-  2. **Centered lily SVG** (`width: min(74vw, 300px)`).
-  3. **Lower quote slot + minimal scroll hint** (reserved min-height `4.5rem`).
-- Quotes alternate between upper and lower reserved slots (or render in a single dedicated quote slot) so text **never overlaps** lily petals on narrow screens.
-
-## 5. Interactive States & Focus
-- **Links**: Underlined or prefixed with `->`, default `--color-primary`, hover/focus `--color-accent`.
-- **Keyboard Focus**: `:focus-visible` renders a sharp `1px solid var(--color-accent)` outline with `4px` offset (no blurred glow rings).
-- **Terminal Cursor**: Solid block cursor (`█` or `0.6ch` block) in `--color-accent` blinking via step animation (`steps(2, start)`), pausing solid while typing or when `prefers-reduced-motion: reduce` is active.
+### Mobile & Tablet (`< 960px`)
+- **Scene 1**: Fullscreen centered natural lily sized generously (`width: min(118vw, 680px)`) in front of `BAYASTAN` (`width: 92vw`), keeping petals prominent on portrait screens.
+- **Scene 2 -> Scene 3**: Rather than pushing the lily off-screen horizontally on narrow viewports, the lily transforms from nature to technology in center alignment while gently rising/scaling slightly (`translateY(-14svh) scale(0.88)` with subtle atmospheric dimming behind the lower gradient zone or clean vertical handoff) so the **Selected Work** editorial list below/over remains 100% legible at full mobile column width (`padding-inline: 1.5rem`) with zero horizontal overflow.

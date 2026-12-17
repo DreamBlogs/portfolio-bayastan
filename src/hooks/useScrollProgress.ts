@@ -1,28 +1,23 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { clamp } from '../components/lily/lilyMath.ts';
 
-export interface ScrollTrackMetrics {
-  readonly trackTop: number;
-  readonly trackHeight: number;
-  readonly viewportHeight: number;
+const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
+
+export interface ScrollRangeMetrics {
+  /** Document Y offset where progress = 0. */
+  readonly start: number;
+  /** Scroll distance (px) over which progress goes 0 -> 1. */
+  readonly length: number;
 }
 
-/**
- * Pure helper computing normalized scroll progress in [0, 1] for a sticky track.
- * Exported for deterministic non-DOM unit testing.
- */
+/** Pure helper: normalized progress in [0, 1]. */
 export function calculateNormalizedScrollProgress(
   scrollY: number,
-  metrics: ScrollTrackMetrics
+  metrics: ScrollRangeMetrics
 ): number {
-  const scrollable = Math.max(1, metrics.trackHeight - metrics.viewportHeight);
-  return clamp((scrollY - metrics.trackTop) / scrollable, 0, 1);
+  return clamp01((scrollY - metrics.start) / Math.max(1, metrics.length));
 }
 
-/**
- * Pure single-step frame-rate-independent exponential smoothing step.
- * Returns { next, settled } so loop termination can be unit-tested deterministically.
- */
+/** Pure frame-rate-independent exponential smoothing step with settle detection. */
 export function stepSmoothedProgress(
   current: number,
   target: number,
@@ -30,171 +25,124 @@ export function stepSmoothedProgress(
   smoothingPerFrame = 0.18,
   epsilon = 0.0005
 ): { readonly next: number; readonly settled: boolean } {
-  const clampedDt = Math.min(64, Math.max(1, dtMs));
-  const factor = 1 - Math.pow(1 - smoothingPerFrame, clampedDt / 16.667);
-  const candidate = current + (target - current) * factor;
-
-  if (Math.abs(target - candidate) < epsilon) {
+  const dt = Math.min(64, Math.max(1, dtMs));
+  const factor = 1 - Math.pow(1 - smoothingPerFrame, dt / 16.667);
+  const next = current + (target - current) * factor;
+  if (Math.abs(target - next) < epsilon) {
     return { next: target, settled: true };
   }
-  return { next: candidate, settled: false };
+  return { next, settled: false };
 }
 
 export interface UseScrollProgressOptions {
+  /** Element whose document top marks progress 0 and whose height is the runway. */
   readonly trackRef: RefObject<HTMLElement | null>;
-  readonly viewportRef: RefObject<HTMLElement | null>;
+  /**
+   * Fraction of the viewport height subtracted from the runway length,
+   * so progress can reach 1 before the runway fully scrolls past.
+   */
+  readonly getEndViewportRatio?: () => number;
   readonly disabled?: boolean;
   readonly onProgressFrame: (progress: number) => void;
 }
 
 /**
- * Zero-rerender scroll controller.
- * Never calls React setState; mutates subscriber DOM refs inside requestAnimationFrame
- * and shuts off completely (0% idle CPU) once scroll settles within epsilon.
+ * Zero-rerender scroll controller. Never calls setState: the subscriber mutates
+ * DOM refs inside requestAnimationFrame, and the loop stops once settled.
  */
 export function useScrollProgress({
   trackRef,
-  viewportRef,
+  getEndViewportRatio,
   disabled = false,
   onProgressFrame,
 }: UseScrollProgressOptions): void {
   const callbackRef = useRef(onProgressFrame);
   callbackRef.current = onProgressFrame;
+  const ratioRef = useRef(getEndViewportRatio);
+  ratioRef.current = getEndViewportRatio;
 
   useEffect(() => {
     const trackEl = trackRef.current;
-    const viewportEl = viewportRef.current;
-
-    if (!trackEl || !viewportEl) {
+    if (!trackEl || disabled) {
       return;
     }
 
-    if (disabled) {
-      viewportEl.removeAttribute('data-stage-active');
-      callbackRef.current(1);
-      return;
-    }
+    let metrics: ScrollRangeMetrics = { start: 0, length: 1 };
+    let lastWidth = window.innerWidth;
 
-    let cachedMetrics: ScrollTrackMetrics = {
-      trackTop: 0,
-      trackHeight: 1,
-      viewportHeight: 1,
-    };
-    let lastMeasuredWidth = window.innerWidth;
-
-    const measureMetrics = () => {
+    const measure = () => {
       const rect = trackEl.getBoundingClientRect();
-      cachedMetrics = {
-        trackTop: rect.top + window.scrollY,
-        trackHeight: trackEl.offsetHeight,
-        viewportHeight: viewportEl.offsetHeight || window.innerHeight,
+      const ratio = ratioRef.current?.() ?? 0;
+      metrics = {
+        start: rect.top + window.scrollY,
+        length: trackEl.offsetHeight - window.innerHeight * ratio,
       };
     };
 
-    measureMetrics();
-    let targetProgress = calculateNormalizedScrollProgress(
-      window.scrollY,
-      cachedMetrics
-    );
-    let currentProgress = targetProgress;
-    callbackRef.current(currentProgress);
+    measure();
+    let target = calculateNormalizedScrollProgress(window.scrollY, metrics);
+    let current = target;
+    callbackRef.current(current);
 
     let rafId: number | null = null;
-    let lastTimestamp = 0;
+    let lastTs = 0;
 
     const tick = (now: number) => {
-      const dt = lastTimestamp === 0 ? 16.667 : now - lastTimestamp;
-      lastTimestamp = now;
-
-      const { next, settled } = stepSmoothedProgress(
-        currentProgress,
-        targetProgress,
-        dt
-      );
-      currentProgress = next;
-      callbackRef.current(currentProgress);
-
+      const dt = lastTs === 0 ? 16.667 : now - lastTs;
+      lastTs = now;
+      const { next, settled } = stepSmoothedProgress(current, target, dt);
+      current = next;
+      callbackRef.current(current);
       if (settled) {
         rafId = null;
-        lastTimestamp = 0;
+        lastTs = 0;
         return;
       }
-
       rafId = window.requestAnimationFrame(tick);
     };
 
-    const scheduleTick = () => {
+    const schedule = () => {
       if (rafId === null) {
-        lastTimestamp = 0;
+        lastTs = 0;
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
-    const handleScroll = () => {
-      targetProgress = calculateNormalizedScrollProgress(
-        window.scrollY,
-        cachedMetrics
-      );
-      scheduleTick();
+    const onScroll = () => {
+      target = calculateNormalizedScrollProgress(window.scrollY, metrics);
+      schedule();
     };
 
-    const handleWindowResize = () => {
-      // Width-gated re-measurement avoids mobile URL-bar height jump jitter
-      if (window.innerWidth !== lastMeasuredWidth) {
-        lastMeasuredWidth = window.innerWidth;
-        measureMetrics();
-        targetProgress = calculateNormalizedScrollProgress(
-          window.scrollY,
-          cachedMetrics
-        );
-        scheduleTick();
+    const remeasure = () => {
+      measure();
+      target = calculateNormalizedScrollProgress(window.scrollY, metrics);
+      // Force one frame even if already settled so layout-dependent output refreshes.
+      callbackRef.current(current);
+      schedule();
+    };
+
+    const onResize = () => {
+      // Width-gated: ignore mobile URL-bar height changes.
+      if (window.innerWidth !== lastWidth) {
+        lastWidth = window.innerWidth;
+        remeasure();
       }
     };
 
-    let resizeObserver: ResizeObserver | null = null;
+    let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(() => {
-        measureMetrics();
-        targetProgress = calculateNormalizedScrollProgress(
-          window.scrollY,
-          cachedMetrics
-        );
-        scheduleTick();
-      });
-      resizeObserver.observe(trackEl);
+      ro = new ResizeObserver(remeasure);
+      ro.observe(document.body);
     }
 
-    let intersectionObserver: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== 'undefined') {
-      intersectionObserver = new IntersectionObserver(
-        (entries) => {
-          const entry = entries[0];
-          if (!entry) {
-            return;
-          }
-          if (entry.isIntersecting) {
-            viewportEl.setAttribute('data-stage-active', 'true');
-          } else {
-            viewportEl.removeAttribute('data-stage-active');
-          }
-        },
-        { rootMargin: '200px 0px' }
-      );
-      intersectionObserver.observe(trackEl);
-    }
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleWindowResize, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
 
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleWindowResize);
-      resizeObserver?.disconnect();
-      intersectionObserver?.disconnect();
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-      }
-      viewportEl.removeAttribute('data-stage-active');
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      ro?.disconnect();
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, [disabled, trackRef, viewportRef]);
+  }, [disabled, trackRef]);
 }

@@ -12,23 +12,13 @@ export interface ContactEndpoint {
 }
 
 export interface ProfileData {
+  readonly heroWordmark: string;
   readonly ownerName: string;
-  readonly terminalHandle: string;
   readonly roleTagline: string;
   readonly introSummary: string;
   readonly aboutParagraphs: readonly string[];
   readonly facts: readonly ProfileFact[];
   readonly contacts: readonly ContactEndpoint[];
-}
-
-export interface ScrollQuote {
-  readonly id: string;
-  readonly side: 'left' | 'right';
-  readonly start: number;
-  readonly end: number;
-  readonly text: string;
-  readonly caption?: string;
-  readonly holdAtEnd?: boolean;
 }
 
 export interface SkillGroup {
@@ -47,9 +37,27 @@ export interface ProjectEntry {
   readonly liveUrl?: string;
 }
 
+/**
+ * Extensible lily transformation variant identifier.
+ * Currently includes 'nature' and 'tech'.
+ * Structured so future variants (e.g. 'frost' for skiing & ski instructor certification)
+ * can be registered in LILY_STAGES without modifying the transformation engine.
+ */
+export type LilyVariantId = 'nature' | 'tech' | (string & {});
+
+export interface LilyStageDefinition {
+  readonly id: LilyVariantId;
+  readonly title: string;
+  readonly imageSrc: string;
+  readonly imageAlt: string;
+  readonly width: number;
+  readonly height: number;
+  readonly desktopAlignment: 'center' | 'right' | 'left';
+}
+
 export interface PortfolioData {
   readonly profile: ProfileData;
-  readonly quotes: readonly ScrollQuote[];
+  readonly lilyStages: readonly LilyStageDefinition[];
   readonly skills: readonly SkillGroup[];
   readonly projects: readonly ProjectEntry[];
 }

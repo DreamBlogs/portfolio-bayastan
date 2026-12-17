@@ -1,33 +1,28 @@
-# AGENTS.md — Repository Guidelines for AI Agents
+# AGENTS.md — Repository Guidelines for AI Agents (Portfolio V2)
 
 ## 1. Canonical Documentation
-Before writing or modifying code, read the relevant specification in `docs/`:
-- [`docs/PROJECT.md`](docs/PROJECT.md) — Vision, MVP scope, portfolio sections, and terminal commands.
-- [`docs/DESIGN.md`](docs/DESIGN.md) — Strict color tokens, WCAG contrast limits, monospace typography, and responsive layout rules.
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Stack choices, directory structure, zero-rerender scroll boundary, and risk mitigations.
-- [`docs/ANIMATION.md`](docs/ANIMATION.md) — SVG `viewBox` geometry, 9-layer petal kinematics, math helpers, and quote envelopes.
-- [`docs/TASKS.md`](docs/TASKS.md) — Ordered milestones (`M1`–`M6`), acceptance criteria, and non-AI verification checks.
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) — Architectural Decision Records (ADRs).
+Before writing or modifying code, read the relevant V2 specification in `docs/`:
+- [`docs/PROJECT.md`](docs/PROJECT.md) — V2 cinematic vision, 3-scene narrative, editorial sections, and future scene extensibility.
+- [`docs/DESIGN.md`](docs/DESIGN.md) — Pure black & soft-pink editorial visual system, modern expressive typography, and responsive composition.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Stack choices, extensible stage registry, zero-rerender scroll boundary, and directory layout.
+- [`docs/ANIMATION.md`](docs/ANIMATION.md) — Photographic layer registration, silhouette masking, progressive technological mask reveal, and center-to-right choreography.
+- [`docs/TASKS.md`](docs/TASKS.md) — V2 redesign workflow, acceptance criteria, and deterministic verification checks.
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) — Architectural Decision Records (including V1 -> V2 evolution).
 
-## 2. Non-Negotiable Constraints
-1. **No Unapproved Dependencies**: Runtime dependencies are restricted to `react` and `react-dom`. Do not install animation libraries (GSAP, Framer Motion), CSS frameworks (Tailwind), icon packs, or backend SDKs unless explicitly requested by the user and recorded in `docs/DECISIONS.md`.
-2. **No Backend or Database**: Everything must compile to static assets via Vite.
-3. **Strict Visual System**:
-   - Background: `#000000` only.
-   - Allowed foreground tokens: `#F2A0C5` (soft pink), `#FF69B4` (hot pink), `#777777` (muted gray — never darker for readable text), `#FFFFFF` (white).
-   - Typography: 100% monospace (`JetBrains Mono`, `IBM Plex Mono`) across every HTML and SVG text node.
-   - Forbidden UI patterns: conventional cards, CSS gradients, drop shadows, rounded decorative boxes.
-4. **60fps Scroll Discipline**:
-   - Never store scroll progress in React `useState`.
-   - Animate only `<g>` `transform` and `opacity` via DOM refs inside `requestAnimationFrame`, and terminate the `rAF` loop once scroll settles.
-   - Always honor `prefers-reduced-motion: reduce`.
+## 2. Non-Negotiable V2 Constraints
+1. **Photographic Lily Integrity**:
+   - Always render the provided photographs `public/images/lily-nature.jpeg` and `public/images/lily-tech.jpeg` preserving their original `2720x1530` proportions and photographic quality.
+   - Never recreate or replace the flowers with primitive SVG paths or synthetic substitutes.
+2. **Minimal Runtime Dependencies**:
+   - Runtime dependencies remain strictly `react` and `react-dom`. Do not install WebGL/3D engines, heavy animation libraries, CSS frameworks, or backend SDKs.
+3. **Editorial Visual System**:
+   - Pure black `#000000` background with soft pink `#F2A0C5` accents, crisp `#FFFFFF` primary text, and accessible muted gray (`#8E8E93` / `#777777` >= 4.5:1 contrast).
+   - Modern readable sans-serif typography (`Inter`) for expressive headings and body prose; `JetBrains Mono` reserved strictly as a subtle technical accent (metadata, years, stack tags).
+   - No interactive terminal interface or CLI jargon; use natural, clear editorial language and generous negative space.
+4. **60fps Scroll Discipline & Extensibility**:
+   - Never store continuous scroll progress in React `useState`.
+   - Drive opacity, CSS transforms (`translate3d`, `scale`), and progressive CSS mask reveals via DOM refs inside `requestAnimationFrame`, terminating the loop when settled.
+   - Keep the lily transformation stage data-driven so future variants (such as a `frost` scene for skiing) can be added cleanly without rewriting the engine.
+   - Always honor `prefers-reduced-motion: reduce` and allow direct navigation to Projects without completing the full scroll animation.
 5. **No Invented Personal Content**:
-   - Never fabricate the owner's biography, quotes, job history, projects, or social links.
-   - Keep all portfolio content in `src/data/` using explicit typed placeholders until provided by the user.
-
-## 3. Execution Workflow
-1. Check current phase instructions from the user (e.g., **PLANNER** vs. **DEVELOPER**). Never write application code while in planning mode.
-2. Execute one milestone at a time from `docs/TASKS.md` (`M1` -> `M6`).
-3. Keep pure logic (`lilyMath.ts`, `commands.ts`) decoupled from React/DOM so it can be tested deterministically.
-4. Run all `[CLI-AUTO]` verification checks (`tsc --noEmit`, `vite build`, unit tests) before reporting a milestone complete.
-5. Record any new architectural trade-offs in `docs/DECISIONS.md`.
+   - Preserve existing typed portfolio data in `src/data/`; do not fabricate personal biography, projects, or social links.

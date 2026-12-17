@@ -6,44 +6,37 @@ export interface ContactSectionProps {
 
 export function ContactSection({ profile }: ContactSectionProps) {
   return (
-    <section
-      id="contact"
-      aria-labelledby="contact-heading"
-      className="portfolio-section content-column"
-    >
-      <header className="portfolio-section__header">
-        <span className="section-index">05 // CONTACT</span>
-        <h2 id="contact-heading" className="section-title">
-          Contact
-        </h2>
-      </header>
+    <section id="contact" className="section" aria-labelledby="contact-heading">
+      <div className="section__inner section__inner--split">
+        <header className="section-head">
+          <p className="eyebrow">Get in touch</p>
+          <h2 id="contact-heading" className="section-title">
+            Contact
+          </h2>
+        </header>
 
-      <ul className="contact-list">
-        {profile.contacts.map((endpoint) => (
-          <li key={endpoint.id} className="contact-list__item">
-            <span className="prompt-caret" aria-hidden="true">
-              &gt;{' '}
-            </span>
-            <span className="contact-list__label">{endpoint.label}</span>
-            <span className="ascii-tree" aria-hidden="true">
-              -&gt;{' '}
-            </span>
-            <a
-              href={endpoint.href}
-              target={endpoint.external ? '_blank' : undefined}
-              rel={endpoint.external ? 'noopener noreferrer' : undefined}
-              className="endpoint-link"
-            >
-              {endpoint.value}
-            </a>
-          </li>
-        ))}
-      </ul>
+        <ul className="contacts">
+          {profile.contacts.map((c) => (
+            <li key={c.id} className="contacts__row">
+              <span className="contacts__label">{c.label}</span>
+              <a
+                className="contacts__link"
+                href={c.href}
+                target={c.external ? '_blank' : undefined}
+                rel={c.external ? 'noopener noreferrer' : undefined}
+              >
+                {c.value}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
 
-      <footer className="site-eof">
-        <span className="muted-line">
-          EOF // {profile.ownerName} // pure static monospace build
-        </span>
+      <footer className="site-footer">
+        <span>{profile.heroWordmark}</span>
+        <a className="text-link" href="#top">
+          Back to top <span aria-hidden="true">↑</span>
+        </a>
       </footer>
     </section>
   );
