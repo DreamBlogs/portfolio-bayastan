@@ -35,6 +35,16 @@ import {
   calculateNormalizedScrollProgress,
   stepSmoothedProgress,
 } from '../src/hooks/useScrollProgress.ts';
+import {
+  UI_STRINGS,
+  isConfiguredValue,
+  tField,
+} from '../src/i18n/translations.ts';
+import { resolveStoredLocale } from '../src/hooks/useLocale.ts';
+import {
+  evaluateProjectCapabilities,
+  filterConfiguredContacts,
+} from '../src/i18n/contentGuards.ts';
 
 const rootDir = path.resolve(import.meta.dirname, '..');
 
@@ -364,4 +374,91 @@ test('Phase B: interactive ASCII pointer repulsion is localized, bounded, and sp
   }
   assert.equal(stillMoving, false);
   assert.ok(buffers.offsetX.every((v) => v === 0));
+});
+
+test('Phase C: EN/RU localization, placeholder filtering, and optional project/contact gating', () => {
+  assert.equal(resolveStoredLocale(null), 'en');
+  assert.equal(resolveStoredLocale('en'), 'en');
+  assert.equal(resolveStoredLocale('ru'), 'ru');
+  assert.equal(resolveStoredLocale('fr'), 'en');
+
+  assert.equal(UI_STRINGS.en.nav.work, 'Work');
+  assert.equal(UI_STRINGS.ru.nav.work, 'Работы');
+
+  // Owner's real data preserved and localized
+  assert.equal(
+    tField(portfolioData.profile.ownerName, 'en'),
+    'Bayastan Taalaibekov'
+  );
+  assert.equal(
+    tField(portfolioData.profile.ownerName, 'ru'),
+    'Баястан Таалайбеков'
+  );
+
+  // Placeholder values detected and hidden
+  assert.equal(
+    isConfiguredValue(portfolioData.profile.professionalIntro, 'en'),
+    false
+  );
+  assert.equal(
+    isConfiguredValue(portfolioData.profile.resumePdfUrl, 'en'),
+    false
+  );
+  assert.equal(
+    isConfiguredValue('taalaibekovbaiastan@gmail.com', 'en'),
+    true
+  );
+
+  // Contacts filter keeps real Email & GitHub and hides unconfigured Telegram/LinkedIn placeholders
+  const visibleContacts = filterConfiguredContacts(
+    portfolioData.profile.contacts
+  );
+  assert.deepEqual(
+    visibleContacts.map((c) => c.id),
+    ['email', 'github']
+  );
+
+  // Default placeholder projects hide unconfigured optional links/details
+  const defaultProjectCaps = evaluateProjectCapabilities(
+    portfolioData.projects[0]!,
+    'en'
+  );
+  assert.equal(defaultProjectCaps.hasRepoUrl, false);
+  assert.equal(defaultProjectCaps.hasLiveUrl, false);
+  assert.equal(defaultProjectCaps.hasExpandableDetails, false);
+  assert.equal(defaultProjectCaps.hasPreviewImage, false);
+
+  // Fully configured project enables expandable details, preview image, status, and links
+  const configuredCaps = evaluateProjectCapabilities(
+    {
+      slug: 'real-project',
+      title: { en: 'Real System', ru: 'Реальная система' },
+      year: '2026',
+      summary: { en: 'Short summary', ru: 'Краткое описание' },
+      detailedDescription: {
+        en: 'Full architectural write-up.',
+        ru: 'Полное архитектурное описание.',
+      },
+      contribution: {
+        en: 'Lead architect & developer',
+        ru: 'Ведущий архитектор и разработчик',
+      },
+      status: { en: 'Production', ru: 'В продакшене' },
+      previewImage: {
+        src: '/images/lily-nature.jpeg',
+        alt: { en: 'Preview', ru: 'Превью' },
+      },
+      stack: ['TypeScript', 'Canvas 2D'],
+      repoUrl: 'https://github.com/DreamBlogs/portfolio-bayastan',
+      liveUrl: 'https://example.com',
+    },
+    'ru'
+  );
+  assert.equal(configuredCaps.hasStatus, true);
+  assert.equal(configuredCaps.hasDetailedDescription, true);
+  assert.equal(configuredCaps.hasContribution, true);
+  assert.equal(configuredCaps.hasPreviewImage, true);
+  assert.equal(configuredCaps.hasExpandableDetails, true);
+  assert.equal(configuredCaps.hasRepoUrl, true);
+  assert.equal(configuredCaps.hasLiveUrl, true);
 });

@@ -1,4 +1,9 @@
 import { useCallback, useRef } from 'react';
+import {
+  tField,
+  type Locale,
+  type UiStrings,
+} from '../../i18n/translations.ts';
 import type {
   LilyStageDefinition,
   ProfileData,
@@ -24,6 +29,8 @@ export interface EvolutionStageProps {
   readonly profile: ProfileData;
   readonly stages: readonly LilyStageDefinition[];
   readonly projects: readonly ProjectEntry[];
+  readonly locale: Locale;
+  readonly ui: UiStrings;
 }
 
 const currentLayout = (): EvolutionLayout =>
@@ -41,6 +48,8 @@ export function EvolutionStage({
   profile,
   stages,
   projects,
+  locale,
+  ui,
 }: EvolutionStageProps) {
   const reducedMotion = useReducedMotion();
 
@@ -161,7 +170,7 @@ export function EvolutionStage({
   if (reducedMotion) {
     return (
       <div ref={stageRootRef} className="evolution evolution--static" id="top">
-        <section className="hero-static" aria-label="Introduction">
+        <section className="hero-static" aria-label={ui.introSectionAria}>
           <div className="evolution-canvas">
             <div className="lily-halo-parallax">
               <div className="lily-halo" aria-hidden="true" />
@@ -172,6 +181,7 @@ export function EvolutionStage({
             <div className="lily-parallax">
               <LilyTransformFrame
                 baseStage={baseStage}
+                locale={locale}
                 staticMode="photo-only"
               />
             </div>
@@ -185,15 +195,16 @@ export function EvolutionStage({
           aria-labelledby="projects-heading"
         >
           <div className="work__column">
-            <ProjectsList projects={projects} />
+            <ProjectsList projects={projects} locale={locale} ui={ui} />
           </div>
           <div
             className="work__static-lily"
             role="img"
-            aria-label={stages[1]?.imageAlt ?? baseStage.imageAlt}
+            aria-label={tField(stages[1]?.imageAlt ?? baseStage.imageAlt, locale)}
           >
             <LilyTransformFrame
               baseStage={baseStage}
+              locale={locale}
               staticMode="ascii-only"
             />
           </div>
@@ -240,6 +251,7 @@ export function EvolutionStage({
           <div ref={lilyParallaxRef} className="lily-parallax">
             <LilyTransformFrame
               baseStage={baseStage}
+              locale={locale}
               frameRef={frameRef}
               photoImgRef={photoImgRef}
               stageRootRef={stageRootRef}
@@ -262,7 +274,7 @@ export function EvolutionStage({
         />
 
         <div ref={cueRef} className="scroll-cue" aria-hidden="true">
-          <span className="scroll-cue__label">Scroll</span>
+          <span className="scroll-cue__label">{ui.scrollCue}</span>
           <span className="scroll-cue__line" />
         </div>
       </div>
@@ -280,7 +292,7 @@ export function EvolutionStage({
             visibility: initial.projects.opacity <= 0.02 ? 'hidden' : 'visible',
           }}
         >
-          <ProjectsList projects={projects} />
+          <ProjectsList projects={projects} locale={locale} ui={ui} />
         </div>
       </section>
     </div>

@@ -1,33 +1,40 @@
 import type { LilyStageDefinition } from '../types/portfolio.ts';
 
 /**
- * Ordered transformation stages for "Spring to Digital".
- *
- * Extensibility note:
- * Appending a third stage (e.g. id: 'frost', kind: 'frost') automatically
- * extends `computeEvolutionFrame` across N stages when the skiing & instructor
- * certification scene is introduced in a future iteration.
+ * Ordered transformation stages for "Spring to Digital" (EN / RU).
+ * Extensible for future variants such as 'frost'.
  */
 export const lilyStagesData: readonly LilyStageDefinition[] = [
   {
     id: 'nature',
-    title: 'Spring Nature',
+    title: {
+      en: 'Spring Nature',
+      ru: 'Весенняя лилия',
+    },
     kind: 'photo',
     imageSrc: '/images/lily-nature.jpeg',
     maskSrc: '/images/lily-mask.png',
-    imageAlt: 'Natural soft-pink lily in full bloom against a pure black void',
+    imageAlt: {
+      en: 'Natural soft-pink lily in full bloom against a pure black void',
+      ru: 'Живая нежно-розовая лилия в полном цветении на глубоком чёрном фоне',
+    },
     width: 2720,
     height: 1530,
     desktopAlignment: 'center',
   },
   {
     id: 'ascii',
-    title: 'Living Digital ASCII',
+    title: {
+      en: 'Living Digital ASCII',
+      ru: 'Живая цифровая ASCII-лилия',
+    },
     kind: 'ascii',
     imageSrc: '/images/lily-nature.jpeg',
     maskSrc: '/images/lily-mask.png',
-    imageAlt:
-      'Living generative ASCII representation of the pink lily sculpted in monospace pink and soft-white characters',
+    imageAlt: {
+      en: 'Living generative ASCII representation of the pink lily sculpted in monospace pink and soft-white characters',
+      ru: 'Живая генеративная ASCII-лилия из розовых и мягких белых моноширинных символов',
+    },
     width: 2720,
     height: 1530,
     desktopAlignment: 'right',

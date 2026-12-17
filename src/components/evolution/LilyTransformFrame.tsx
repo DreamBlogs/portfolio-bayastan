@@ -1,10 +1,12 @@
 import type { CSSProperties, MutableRefObject, Ref, RefObject } from 'react';
+import { tField, type Locale } from '../../i18n/translations.ts';
 import type { LilyStageDefinition } from '../../types/portfolio.ts';
 import type { NormalizedPointerState } from '../../hooks/usePointerParallax.ts';
 import { AsciiLilyCanvas } from '../ascii/AsciiLilyCanvas.tsx';
 
 export interface LilyTransformFrameProps {
   readonly baseStage: LilyStageDefinition;
+  readonly locale: Locale;
   readonly frameRef?: Ref<HTMLDivElement>;
   readonly photoImgRef?: RefObject<HTMLImageElement | null>;
   readonly stageRootRef?: RefObject<HTMLElement | null>;
@@ -30,6 +32,7 @@ export interface LilyTransformFrameProps {
  */
 export function LilyTransformFrame({
   baseStage,
+  locale,
   frameRef,
   photoImgRef,
   stageRootRef,
@@ -62,7 +65,7 @@ export function LilyTransformFrame({
             ref={photoImgRef}
             className="lily-photo"
             src={baseStage.imageSrc}
-            alt={baseStage.imageAlt}
+            alt={tField(baseStage.imageAlt, locale)}
             width={baseStage.width}
             height={baseStage.height}
             decoding="async"
