@@ -1,23 +1,27 @@
-# Project Specification — BAYASTAN Evolution (Portfolio V2)
+# Project Specification — BAYASTAN: Spring to Digital
 
-## 1. Concept & Vision
-**BAYASTAN — Evolution** is a cinematic, minimalist, scroll-driven personal website built around the visual transformation of a **natural pink lily** into a **futuristic technological lily** on a pure `#000000` canvas.
+## 1. Concept & Narrative
+**BAYASTAN — Spring to Digital** evolves the minimalist cinematic portfolio into an artistic metamorphosis from **organic spring** into **living digital craft** on a pure `#000000` canvas:
 
-The experience balances gallery-grade digital storytelling with effortless editorial clarity:
-- **Scene 1 — Nature**: Fullscreen opening composition featuring the centered natural pink lily (`public/images/lily-nature.jpeg`) poised visually **in front** of the monumental uppercase wordmark **BAYASTAN** (transparent fill, thin `#F2A0C5` pink hairline outline), accompanied by unobtrusive top navigation and a minimal scroll indicator.
-- **Scene 2 — Transformation**: As the visitor scrolls, **BAYASTAN** gracefully fades away while the natural lily transforms progressively into the technological lily (`public/images/lily-tech.jpeg`) via synchronized 1:1 registered image layers, an organic outward-rippling alpha mask wavefront, and smooth crossfading—simultaneously gliding from center stage toward the right while revealing the selected work column on the left. Scrolling upward reverses every phase seamlessly.
-- **Scene 3 — Technology (Selected Work)**: The technological lily remains poised on the right side while an editorial list of selected projects renders on the left with project title, short description, technology stack, GitHub repository link, and live demo link (when available).
-- **Editorial Sections**: Clean, spacious **About**, **Skills**, and **Contact** sections follow below in natural, accessible language.
+1. **Spring Atmosphere**: Delicate soft-pink cherry blossom (*sakura*) petals drift across background and foreground depth planes with procedural wind currents, occasional gentle gusts, 3D flutter/rotation, and subtle depth-of-field softness.
+2. **Scene 1 — Opening (Nature)**: The realistic pink lily (`public/images/lily-nature.jpeg`) stands centered in front of the large uppercase **BAYASTAN** wordmark (transparent fill, thin `#F2A0C5` pink hairline outline), framed by falling sakura petals, minimal top navigation, and a restrained scroll cue.
+3. **Scene 2 — Scroll-Driven Digital Transformation**: As the visitor scrolls:
+   - **BAYASTAN** and the scroll indicator fade smoothly away.
+   - Wind intensity gradually builds.
+   - Falling sakura petals progressively dissolve into floating monospace ASCII characters carried along the exact same wind trajectories.
+   - An organic radial wavefront converts the photographic natural lily into a high-detail **living ASCII lily** while preserving its exact silhouette, petal shading, and proportions, gliding smoothly from center stage toward the right as Selected Work emerges on the left.
+   - Scrolling upward reverses every transformation continuously.
+4. **Scene 3 — Technology (Living ASCII & Selected Work)**:
+   - The living ASCII lily rests on the right, subtly shimmering across selected vein and highlight characters without chaotic glitching.
+   - Sparse digital characters drift gently on the wind without competing with project text readability.
+   - Selected projects display on the left (`title`, `summary`, `stack`, `GitHub`, and optional `Live demo`) using existing typed data.
+5. **Editorial Sections**: Clean, readable **About**, **Skills**, and **Contact** sections follow below.
 
-## 2. Key Changes from V1 -> V2
-- **Photographic Lily Focus**: Replaces the V1 vector SVG lily and flanking scroll quotes with the two pixel-registered high-resolution photographs (`lily-nature.jpeg` and `lily-tech.jpeg`, `2720x1530`) masked cleanly against `#000000` via `public/images/lily-mask.png`.
-- **Complete Removal of Terminal UI**: Removes the interactive CLI terminal, command parser, `/` keyboard hijack, terminal nav item, and terminal-style labels (`01 //`, `EOF //`, `->`), replacing them with natural editorial navigation (`Work`, `About`, `Skills`, `Contact`) and human-readable headings.
-- **Editorial Typography**: Shifts headings and body copy to a modern sans-serif typeface (`Inter`), retaining `JetBrains Mono` solely for subtle technical metadata (years, stack tags, subtle indices).
+## 2. Content & Asset Rules
+- `public/images/lily-nature.jpeg` drives both the opening photographic layer and the precomputed ASCII luminance/color sampler.
+- `public/images/lily-mask.png` provides the clean botanical alpha cutout so `BAYASTAN` behind the flower is never hidden by the JPEG's dark background outside the petals.
+- `public/images/lily-tech.jpeg` remains in `public/images/` as an unused reference asset.
+- Existing placeholder data in `src/data/{profile,projects,skills}.ts` is preserved without inventing personal information.
 
-## 3. Content & Data Rules
-- Reuse the existing typed portfolio data modules in `src/data/` (`profile.ts`, `projects.ts`, `skills.ts`), removing unused V1 `terminalHandle` / `quotes.ts` artifacts while preserving all editable placeholders without inventing personal biography or projects.
-- Ensure visitors can jump directly to **Work (`#projects`)**, **About (`#about`)**, **Skills (`#skills`)**, or **Contact (`#contact`)** from the top navigation without having to manually scrub through the entire scroll runway.
-
-## 4. Future Extensibility (Frost Scene Readiness)
-- Transformation stages are modeled as an ordered array of `LilyStageConfig` descriptors (`['nature', 'tech']` in V2).
-- The multi-stage scroll math (`computeEvolutionFrame`) supports $N \ge 2$ lily variants so a future **Frost** scene (representing skiing and ski instructor certification) can be appended as Stage 3 without re-architecting the transformation stage. *(The Frost scene is intentionally not implemented in V2.)*
+## 3. Future Extensibility (Frost Lily Readiness)
+- Stages remain declaratively registered in `src/data/lilyStages.ts` (`['nature', 'ascii']` today, with `kind: 'photo' | 'ascii'` extensible to `'frost'`), and `computeEvolutionFrame` continues to parameterize cleanly over $N \ge 2$ stages so a future **Frost Lily** scene (skiing & ski instructor certification) can be added without re-architecting the scroll or atmosphere controllers. *(Frost scene is not implemented yet.)*

@@ -1,33 +1,17 @@
-# V2 Redesign Tasks & Verification Criteria
+# Spring to Digital — Tasks & Acceptance Criteria
 
-## 1. Implementation Roadmap
-1. **Assets & Documentation**:
-   - Verify `public/images/lily-nature.jpeg` and `public/images/lily-tech.jpeg` (`2720x1530`).
-   - Generate lossless silhouette alpha mask `public/images/lily-mask.png` without altering source JPEGs.
-   - Update `AGENTS.md` and `docs/*.md` to V2 specifications.
-2. **Typography, Tokens & Terminal Removal**:
-   - Self-host `Inter` WOFF2 subsets (`400`, `500`, `600`, `700` Latin & Cyrillic) alongside `JetBrains Mono`.
-   - Delete `src/components/terminal/`, `src/components/lily/`, `src/data/quotes.ts`, and obsolete V1 tests.
-   - Update `tokens.css`, `reset.css`, and typed data schemas (`src/types/portfolio.ts`, `src/data/lilyStages.ts`).
-3. **Extensible Multi-Stage Lily Evolution Engine**:
-   - Implement pure `evolutionMath.ts` supporting $N \ge 2$ lily stages (`nature -> tech`, extensible for future `frost`).
-   - Implement `LilyLayerStack.tsx` and `EvolutionStage.tsx` using `useScrollProgress` (`rAF` direct DOM updates, zero React state re-renders).
-4. **Editorial Portfolio Sections**:
-   - Implement minimal `SiteNav.tsx` (`Work`, `About`, `Skills`, `Contact`).
-   - Implement Scene 3 `ProjectsList.tsx` (name, description, tech stack, GitHub link, optional live demo link).
-   - Redesign `AboutSection.tsx`, `SkillsSection.tsx`, and `ContactSection.tsx` in clean, natural editorial language.
-5. **Verification & Delivery**:
-   - Unit test `evolutionMath.ts` (forward/reverse determinism, $N=2$ and $N=3$ stage extensibility), asset existence, and V2 structural invariants.
-   - Verify live visual rendering in headless Chrome at desktop (`1440x900`, `1280x800`) and mobile (`375x667`, `390x844`) viewports, including screenshots inspected visually.
-   - Run `npm run typecheck`, `npm test`, and `npm run build`, then commit and push to `origin/main` without rewriting V1 Git history.
+## 1. Implementation Checklist
+- [x] Update `AGENTS.md` and `docs/*.md` to "Spring to Digital" architecture.
+- [x] Regenerate clean natural-lily-only `public/images/lily-mask.png` while preserving `public/images/lily-nature.jpeg` and keeping `public/images/lily-tech.jpeg` as reference.
+- [x] Implement pure procedural wind simulation (`src/components/atmosphere/windSimulation.ts`).
+- [x] Implement 3-DOF botanical sakura petal particle system with smooth scroll-driven petal-to-ASCII glyph morphing (`src/components/atmosphere/sakuraSystem.ts`, `AtmosphereCanvas.tsx`).
+- [x] Implement one-time luminance/color/contour ASCII lily precomputation and living Canvas 2D renderer (`src/components/ascii/asciiSampler.ts`, `asciiLilyRenderer.ts`, `AsciiLilyCanvas.tsx`).
+- [x] Integrate progressive photo-to-ASCII scroll controller, center-to-right glide, foreground/background sakura layers, visibility pausing, and reduced-motion static fallback (`EvolutionStage.tsx`, `LilyTransformFrame.tsx`, `evolutionMath.ts`).
+- [x] Verify desktop and mobile visual rendering, forward/reverse scroll, reduced-motion mode, unit tests, strict typecheck, and production build; commit and push to `origin/main`.
 
-## 2. V2 Acceptance Criteria
-- [x] `public/images/lily-nature.jpeg` and `public/images/lily-tech.jpeg` render at native `2720:1530` aspect ratio with zero primitive SVG flower substitutes.
-- [x] Scene 1 displays the centered natural pink lily visually **in front** of uppercase `BAYASTAN` (transparent fill, thin `#F2A0C5` pink outline), with unobtrusive navigation and a minimal scroll indicator.
-- [x] Scene 2 smoothly fades out `BAYASTAN`, progressively reveals the technological lily via synchronized mask + crossfade (no threshold jump, no ghosting/misalignment), glides the flower right, reveals projects on the left, and reverses cleanly on upward scroll.
-- [x] Scene 3 keeps the technological lily on the right and displays selected projects on the left using existing typed placeholder data.
-- [x] Visitors can click `Work` (`#projects`) to access projects immediately without manually completing the scroll animation.
-- [x] Interactive terminal, CLI navigation items, `/` keyboard shortcut, unused terminal styles, and obsolete V1 tests are completely removed.
-- [x] About, Skills, and Contact use natural editorial headings and modern sans-serif typography (`Inter`) with subtle monospace accents (`JetBrains Mono`).
-- [x] Multi-stage architecture cleanly supports adding a future `frost` lily variant without engine rewrites, while not implementing `frost` yet.
-- [x] Responsive mobile layout, `prefers-reduced-motion: reduce`, `npm run typecheck`, `npm test`, and `npm run build` all pass with zero console or HTTP asset errors.
+## 2. Acceptance Criteria
+1. **Spring Atmosphere**: Delicate notched sakura petals (not circles or confetti) fall across background and foreground layers with organic wind drift, occasional gusts, 3D tumble, depth-of-field tiers, and `pointer-events: none`.
+2. **Opening Scene**: Centered natural pink lily (`lily-nature.jpeg`) sits visually in front of the thin pink-outlined `BAYASTAN` wordmark on `#000000` with zero black-rectangle occlusion outside the flower silhouette.
+3. **Scroll Transformation**: Scrolling smoothly fades `BAYASTAN`, intensifies wind, converts sakura petals into sparse floating ASCII glyphs, progressively transforms the natural lily into a recognizable living ASCII lily from core to petal tips, glides the flower rightward, and reveals Selected Work on the left—all 100% reversible on upward scroll.
+4. **Living ASCII Quality**: Uses real Canvas 2D monospace characters (`` .:-=+*#%@`` + `0 1 / \ | &`) in pink, soft white, and muted pink shades, precomputed once per resolution tier with subtle living shimmer and no chaotic glitching.
+5. **Performance & Accessibility**: Adaptive mobile particle/grid density, automatic pause when tab is hidden or stage is offscreen, full `prefers-reduced-motion` support, and direct `#projects` navigation access.

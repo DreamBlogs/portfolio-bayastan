@@ -38,17 +38,20 @@ export interface ProjectEntry {
 }
 
 /**
- * Extensible lily transformation variant identifier.
- * Currently includes 'nature' and 'tech'.
+ * Extensible lily transformation variant identifier & render mode.
+ * Currently includes 'nature' (photographic) and 'ascii' (living Canvas 2D ASCII).
  * Structured so future variants (e.g. 'frost' for skiing & ski instructor certification)
- * can be registered in LILY_STAGES without modifying the transformation engine.
+ * can be registered in LILY_STAGES without rewriting the transformation controller.
  */
-export type LilyVariantId = 'nature' | 'tech' | (string & {});
+export type LilyVariantId = 'nature' | 'ascii' | (string & {});
+export type LilyRenderKind = 'photo' | 'ascii' | (string & {});
 
 export interface LilyStageDefinition {
   readonly id: LilyVariantId;
   readonly title: string;
+  readonly kind: LilyRenderKind;
   readonly imageSrc: string;
+  readonly maskSrc: string;
   readonly imageAlt: string;
   readonly width: number;
   readonly height: number;

@@ -1,29 +1,33 @@
 import type { LilyStageDefinition } from '../types/portfolio.ts';
 
 /**
- * Ordered transformation stages for the centerpiece lily.
+ * Ordered transformation stages for "Spring to Digital".
  *
  * Extensibility note:
- * Appending a third stage (e.g. id: 'frost', imageSrc: '/images/lily-frost.jpeg')
- * automatically extends computeEvolutionFrame() across N stages.
- * Do not add 'frost' until its photographic asset and skiing section are ready.
+ * Appending a third stage (e.g. id: 'frost', kind: 'frost') automatically
+ * extends `computeEvolutionFrame` across N stages when the skiing & instructor
+ * certification scene is introduced in a future iteration.
  */
 export const lilyStagesData: readonly LilyStageDefinition[] = [
   {
     id: 'nature',
-    title: 'Nature',
+    title: 'Spring Nature',
+    kind: 'photo',
     imageSrc: '/images/lily-nature.jpeg',
+    maskSrc: '/images/lily-mask.png',
     imageAlt: 'Natural soft-pink lily in full bloom against a pure black void',
     width: 2720,
     height: 1530,
     desktopAlignment: 'center',
   },
   {
-    id: 'tech',
-    title: 'Technology',
-    imageSrc: '/images/lily-tech.jpeg',
+    id: 'ascii',
+    title: 'Living Digital ASCII',
+    kind: 'ascii',
+    imageSrc: '/images/lily-nature.jpeg',
+    maskSrc: '/images/lily-mask.png',
     imageAlt:
-      'Futuristic technological pink lily illuminated with fine circuit traces',
+      'Living generative ASCII representation of the pink lily sculpted in monospace pink and soft-white characters',
     width: 2720,
     height: 1530,
     desktopAlignment: 'right',

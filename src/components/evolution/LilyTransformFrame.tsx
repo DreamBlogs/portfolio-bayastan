@@ -1,0 +1,81 @@
+import type { CSSProperties, MutableRefObject, Ref, RefObject } from 'react';
+import type { LilyStageDefinition } from '../../types/portfolio.ts';
+import { AsciiLilyCanvas } from '../ascii/AsciiLilyCanvas.tsx';
+
+export interface LilyTransformFrameProps {
+  readonly baseStage: LilyStageDefinition;
+  readonly frameRef?: Ref<HTMLDivElement>;
+  readonly photoImgRef?: Ref<HTMLImageElement>;
+  readonly stageRootRef?: RefObject<HTMLElement | null>;
+  readonly asciiMorphRef?: MutableRefObject<number>;
+  /** Mode for reduced-motion static renders: 'photo-only' or 'ascii-only'. */
+  readonly staticMode?: 'photo-only' | 'ascii-only';
+  readonly initialFrameStyle?: CSSProperties;
+}
+
+/**
+ * Pixel-registered 2720:1530 frame housing both:
+ *  1. The natural pink lily photograph (silhouette-masked via `lily-mask.png` on
+ *     its wrapper so `BAYASTAN` behind it is never occluded, and dynamically
+ *     retreated outward on the `<img>` itself as ASCII crystallizes).
+ *  2. The real Canvas 2D living ASCII lily (`AsciiLilyCanvas`), aligned 1:1.
+ *
+ * Spatial transforms (`translate3d`, `scale`) apply exclusively to `.lily-frame`
+ * so the photographic and ASCII representations can never drift out of alignment.
+ */
+export function LilyTransformFrame({
+  baseStage,
+  frameRef,
+  photoImgRef,
+  stageRootRef,
+  asciiMorphRef,
+  staticMode,
+  initialFrameStyle,
+}: LilyTransformFrameProps) {
+  const aspect = `${baseStage.width} / ${baseStage.height}`;
+  const showPhoto = staticMode !== 'ascii-only';
+  const showAscii = staticMode !== 'photo-only';
+
+  return (
+    <div
+      ref={frameRef}
+      className="lily-frame"
+      style={{ aspectRatio: aspect, ...initialFrameStyle }}
+    >
+      {showPhoto ? (
+        <div
+          className="lily-photo-silhouette"
+          style={{
+            WebkitMaskImage: `url('${baseStage.maskSrc}')`,
+            maskImage: `url('${baseStage.maskSrc}')`,
+          }}
+        >
+          <img
+            ref={photoImgRef}
+            className="lily-photo"
+            src={baseStage.imageSrc}
+            alt={baseStage.imageAlt}
+            width={baseStage.width}
+            height={baseStage.height}
+            decoding="async"
+            loading="eager"
+            fetchPriority="high"
+            draggable={false}
+          />
+        </div>
+      ) : null}
+
+      {showAscii ? (
+        <AsciiLilyCanvas
+          imageSrc={baseStage.imageSrc}
+          maskSrc={baseStage.maskSrc}
+          {...(stageRootRef ? { stageRootRef } : {})}
+          {...(asciiMorphRef ? { morphProgressRef: asciiMorphRef } : {})}
+          {...(staticMode === 'ascii-only'
+            ? { staticMorphProgress: 1, animateShimmer: false }
+            : { animateShimmer: true })}
+        />
+      ) : null}
+    </div>
+  );
+}

@@ -129,13 +129,32 @@
   z-index: 0;
 }
 
+.atmosphere-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.atmosphere-canvas--bg {
+  z-index: 0;
+}
+
+.atmosphere-canvas--fg {
+  z-index: 3;
+}
+
 .evolution-canvas {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  pointer-events: none;
 }
 
 .wordmark-wrap {
@@ -180,42 +199,52 @@
   width: min(84vw, calc(100svh * 1.6), 1240px);
   transform-origin: 50% 46%;
   will-change: transform, opacity;
-  -webkit-mask-image: url('/images/lily-mask.png');
-  mask-image: url('/images/lily-mask.png');
+  pointer-events: none;
+}
+
+.lily-photo-silhouette {
+  position: relative;
+  width: 100%;
+  height: 100%;
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
 
-.lily-layer {
-  position: absolute;
-  inset: 0;
+.lily-photo {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   user-select: none;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
-.lily-layer:first-child {
-  position: relative;
+.ascii-lily-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
 }
 
 .scroll-cue {
   position: absolute;
   left: 50%;
   bottom: clamp(1.5rem, 4vh, 2.75rem);
-  z-index: 3;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
   margin-left: -2rem;
   width: 4rem;
+  pointer-events: none;
 }
 
 .scroll-cue__label {
@@ -263,7 +292,7 @@
 
 .work {
   position: relative;
-  z-index: 4;
+  z-index: 5;
   padding: clamp(7rem, 20vh, 11rem) clamp(1.5rem, 6vw, 5rem) clamp(6rem, 16vh, 10rem);
   scroll-margin-top: 0;
 }

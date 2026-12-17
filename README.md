@@ -1,24 +1,25 @@
-# BAYASTAN — Evolution (Portfolio V2)
+# BAYASTAN — Spring to Digital
 
-Cinematic, minimalist, scroll-driven personal website built around the progressive transformation of a natural pink lily into a futuristic technological lily on a pure `#000000` canvas.
+Cinematic, minimalist, scroll-driven personal portfolio combining a procedural spring sakura petal atmosphere with the scroll-synchronized metamorphosis of a natural pink lily into a living generative ASCII lily on a pure `#000000` canvas.
 
-## Concept & Narrative
+## Narrative & Visual Architecture
 
-1. **Scene 1 — Nature**: Fullscreen opening composition featuring the natural pink lily (`public/images/lily-nature.jpeg`) poised in front of the outlined uppercase wordmark **BAYASTAN**, paired with unobtrusive navigation and a minimal scroll cue.
-2. **Scene 2 — Transformation**: As the visitor scrolls, **BAYASTAN** fades away while the natural lily transforms progressively into the technological lily (`public/images/lily-tech.jpeg`) through pixel-registered layers, an organic radial wavefront mask, and smooth crossfading—gliding from center stage to the right while revealing selected work on the left. All motion reverses smoothly when scrolling upward.
-3. **Scene 3 — Technology**: The technological lily rests on the right beside an editorial **Selected work** list on the left. Visitors can also jump directly to `#projects` from the top navigation without scrubbing through the scroll runway.
-4. **Editorial Sections**: Clean, readable **About**, **Skills**, and **Contact** sections styled with `Inter` for headings and prose and `JetBrains Mono` as a subtle technical accent.
+1. **Spring Atmosphere**: Pre-baked 3-DOF cleft cherry blossom (*sakura*) petals drift across background and foreground depth planes under an incommensurate multi-harmonic procedural wind simulation with occasional gentle gusts.
+2. **Opening Scene (Nature)**: The natural pink lily (`public/images/lily-nature.jpeg`) stands centered in front of the outlined uppercase **BAYASTAN** wordmark (transparent fill, thin `#F2A0C5` pink hairline contour), silhouette-masked cleanly via `public/images/lily-mask.png`.
+3. **Scroll-Driven Digital Transformation**: Scrolling smoothly fades out **BAYASTAN**, intensifies wind energy, dissolves falling sakura petals into wind-borne monospace ASCII glyphs, and progressively crystallizes the natural lily from its core out to its petal tips into real Canvas 2D ASCII characters while gliding rightward to reveal **Selected work** on the left. Scrolling upward reverses every phase continuously.
+4. **Technology Scene (Living ASCII)**: The living ASCII lily rests on the right—sculpted from precomputed luminance, contour tangents, and a 15-shade pink/soft-white/muted-rose palette with calm travelling light shimmer—accompanied by sparse floating digital glyphs and readable editorial project entries on the left.
+5. **Editorial Sections**: Clean, readable **About**, **Skills**, and **Contact** sections styled with self-hosted `Inter` and subtle `JetBrains Mono` accents.
 
 ## Tech Stack
 
 - **Framework**: React 19 + TypeScript (`strict: true`) + Vite 6
 - **Runtime Dependencies**: Strictly `react` and `react-dom`
-- **Animation**: Zero-rerender `requestAnimationFrame` scroll engine mutating DOM refs (`translate3d`, `scale`, `opacity`, CSS `mask-image`) with `prefers-reduced-motion: reduce` static fallback
-- **Extensibility**: Data-driven `LilyStageDefinition[]` stage registry (`src/data/lilyStages.ts`) and $N$-stage kinematics (`src/components/evolution/evolutionMath.ts`) ready for future variants (such as a `Frost` skiing scene)
+- **Rendering**: Native CSS + Canvas 2D (`requestAnimationFrame`) with one-time ASCII precomputation, adaptive mobile density, automatic offscreen/`visibilitychange` pausing, and `prefers-reduced-motion: reduce` static fallback
+- **Extensibility**: Declarative `LilyStageDefinition[]` registry (`src/data/lilyStages.ts`) and $N$-stage kinematics (`src/components/evolution/evolutionMath.ts`) ready for a future **Frost Lily** skiing scene
 
 ## Local Development
 
-Requires **Node.js >= 20** (tested with Node.js v22 LTS).
+Requires **Node.js >= 20** (tested on Node.js v22 LTS).
 
 ```bash
 npm install
@@ -31,9 +32,7 @@ npm run preview
 
 ## Editable Content Placeholders
 
-Personal biography, skills, projects, and contact links live in typed modules under `src/data/`:
-
 - `src/data/profile.ts` — `ownerName`, `roleTagline`, `introSummary`, `aboutParagraphs`, `facts`, and `contacts`
 - `src/data/projects.ts` — `slug`, `title`, `year`, `summary`, `stack`, `repoUrl`, and optional `liveUrl`
 - `src/data/skills.ts` — `category` and `items`
-- `src/data/lilyStages.ts` — ordered lily variant descriptors (`nature`, `tech`)
+- `src/data/lilyStages.ts` — ordered lily variant descriptors (`nature`, `ascii`)

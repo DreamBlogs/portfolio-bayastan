@@ -1,74 +1,56 @@
-# Technical Architecture — Portfolio V2
+# Technical Architecture — Spring to Digital
 
-## 1. Stack & Principles
+## 1. Stack & Core Boundaries
 - **Framework**: React 19 + TypeScript (`strict: true`) + Vite 6.
-- **Runtime Dependencies**: Strictly `react` and `react-dom` (zero WebGL/Three.js, zero GSAP/Framer Motion, zero CSS frameworks).
-- **Rendering Strategy**: Hardware-accelerated HTML/CSS (`translate3d`, `scale`, `opacity`, CSS `mask-image`) driven imperatively via `requestAnimationFrame` DOM refs (`0` React re-renders during scrolling, `0%` CPU when idle).
+- **Runtime Dependencies**: Strictly `react` and `react-dom` (zero Three.js, WebGL, GSAP, Framer Motion, or CSS frameworks).
+- **Graphics Medium**: HTML/SVG editorial typography + masked natural lily photograph + **Canvas 2D** for the procedural sakura/ASCII particle atmosphere and the precomputed living ASCII lily.
 
-## 2. Directory Structure
+## 2. Separation of Responsibilities
 
 ```text
-portfolio/
-├── index.html
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
-├── AGENTS.md
-├── docs/
-│   ├── PROJECT.md
-│   ├── DESIGN.md
-│   ├── ARCHITECTURE.md
-│   ├── ANIMATION.md
-│   ├── TASKS.md
-│   └── DECISIONS.md
-├── public/
-│   ├── favicon.svg
-│   ├── fonts/                      # Self-hosted Inter & JetBrains Mono WOFF2 subsets
-│   └── images/
-│       ├── lily-nature.jpeg        # Original 2720x1530 natural lily photograph
-│       ├── lily-tech.jpeg          # Original 2720x1530 technological lily photograph
-│       └── lily-mask.png           # Anti-aliased 16:9 silhouette alpha mask (16 KB)
-└── src/
-    ├── main.tsx
-    ├── App.tsx                     # SiteNav + EvolutionExperience (Scenes 1-3) + About/Skills/Contact
-    ├── types/
-    │   └── portfolio.ts            # PortfolioData & extensible LilyVariantStage types
-    ├── data/
-    │   ├── index.ts
-    │   ├── lilyStages.ts           # Ordered stage registry: ['nature', 'tech'] (extensible for 'frost')
-    │   ├── profile.ts              # Owner bio, facts, and contact placeholders
-    │   ├── projects.ts             # Selected projects data
-    │   └── skills.ts               # Categorized skills data
-    ├── styles/
-    │   ├── fonts.css               # @font-face declarations for Inter & JetBrains Mono
-    │   ├── tokens.css              # Palette, editorial type scale, and spacing tokens
-    │   ├── reset.css               # Pure #000000 base reset
-    │   └── app.css                 # Sticky evolution stage, masks, editorial sections, responsive rules
-    ├── hooks/
-    │   ├── useReducedMotion.ts     # Reactive prefers-reduced-motion media query
-    │   └── useScrollProgress.ts    # Passive scroll/resize -> rAF lerp -> direct DOM callback
-    └── components/
-        ├── layout/
-        │   └── SiteNav.tsx         # Minimal unobtrusive editorial navigation
-        ├── evolution/
-        │   ├── evolutionMath.ts    # Pure multi-stage kinematics, mask radii, and scene envelopes
-        │   ├── LilyLayerStack.tsx  # Synchronized pixel-registered lily image stack + mask layers
-        │   └── EvolutionStage.tsx  # Unified sticky Scene 1-2-3 container + Scene 3 Projects column
-        └── sections/
-            ├── ProjectsList.tsx    # Editorial Selected Work list (rendered in Scene 3 left column)
-            ├── AboutSection.tsx    # Editorial About section
-            ├── SkillsSection.tsx   # Editorial Skills section
-            └── ContactSection.tsx  # Editorial Contact section & minimal footer
+src/
+├── components/
+│   ├── atmosphere/
+│   │   ├── windSimulation.ts       # 1. Pure procedural wind field + irrational harmonic gusts
+│   │   ├── sakuraSystem.ts         # 2. Sakura petal physics, 3-DOF sprites, petal->ASCII morphing
+│   │   └── AtmosphereCanvas.tsx    #    Background & foreground Canvas 2D layer host + lifecycle pause
+│   ├── ascii/
+│   │   ├── asciiSampler.ts         # 3a. One-time luminance/color/Sobel precomputation -> AsciiLilyGrid
+│   │   ├── asciiLilyRenderer.ts    # 3b. Batched Canvas 2D ASCII glyph renderer + living shimmer wave
+│   │   └── AsciiLilyCanvas.tsx     #     Registered 16:9 Canvas 2D overlay inside the lily frame
+│   ├── evolution/
+│   │   ├── evolutionMath.ts        # 4. Pure multi-stage scroll transformation controller math
+│   │   ├── LilyTransformFrame.tsx  #    Pixel-registered natural lily <img> + AsciiLilyCanvas stack
+│   │   ├── Wordmark.tsx            #    Single-contour outlined BAYASTAN SVG wordmark
+│   │   └── EvolutionStage.tsx      # 5. Unified sticky Scene 1-2-3 layout + reduced-motion layout
+│   ├── layout/
+│   │   └── SiteNav.tsx             #    Minimal top navigation (Work, About, Skills, Contact)
+│   └── sections/
+│       ├── ProjectsList.tsx        #    Selected Work column (Scene 3 left)
+│       ├── AboutSection.tsx        #    Editorial About section
+│       ├── SkillsSection.tsx       #    Editorial Skills section
+│       └── ContactSection.tsx      #    Editorial Contact section
+├── hooks/
+│   ├── useReducedMotion.ts         # Reactive prefers-reduced-motion media query
+│   └── useScrollProgress.ts        # Zero-rerender passive scroll -> rAF lerp controller
+├── data/
+│   ├── lilyStages.ts               # Ordered extensible stage registry: ['nature', 'ascii']
+│   ├── profile.ts
+│   ├── projects.ts
+│   └── skills.ts
+└── types/
+    └── portfolio.ts
 ```
 
-## 3. Extensible Multi-Stage Architecture (`lilyStages.ts` & `evolutionMath.ts`)
-To prepare cleanly for a future **Frost** scene (skiing & ski instructor certification) without premature implementation:
-1. `LILY_STAGES` in `src/data/lilyStages.ts` defines an ordered array of `LilyStageDefinition` objects (`nature` at index `0`, `tech` at index `1`).
-2. `computeEvolutionFrame(progress, stageCount, isMobile)` in `src/components/evolution/evolutionMath.ts` is parameterized over `stageCount >= 2`:
-   - Computes continuous per-stage blend weights and radial/wavefront reveal mask radii (`maskInnerPct`, `maskOuterPct`, `crossfadeOpacity`) between consecutive stages $i \to i+1$.
-   - Computes hero wordmark fade, scroll cue fade, lily spatial translation (`translateX`, `translateY`, `scale`), and portfolio column entrance.
-3. Adding `frost` later requires only appending the `frost` stage descriptor to `LILY_STAGES` and adding its corresponding content block—no rewrite of `LilyLayerStack` or `useScrollProgress`.
-
-## 4. Image Loading & CLS Prevention
-- Both `lily-nature.jpeg` and `lily-tech.jpeg` declare explicit `width={2720}` and `height={1530}` attributes inside an `aspect-ratio: 2720 / 1530` container so layout dimensions are locked before bytes arrive (`CLS = 0`).
-- `lily-nature.jpeg` loads with `fetchPriority="high"` and `decoding="async"` for instant Scene 1 LCP; `lily-tech.jpeg` pre-decodes eagerly in the same container (`loading="eager"`, `decoding="async"`) so the very first scroll frame of Scene 2 already has GPU-resident texture data with zero pop-in.
+## 3. Performance Architecture
+1. **One-Time ASCII Precomputation (`asciiSampler.ts`)**:
+   - Decodes `lily-nature.jpeg` + `lily-mask.png` onto a tiny offscreen sampling buffer (`164` columns on desktop, `112` columns on mobile) **once** at load (and on desktop/mobile tier switch).
+   - Stores only active foreground cells inside the lily silhouette (~2,500 cells desktop, ~1,200 cells mobile) pre-bucketed across 16 pink/white color shades.
+   - Zero `getImageData` or pixel loops run during animation frames.
+2. **Pre-Baked Sakura DOF Sprites (`sakuraSystem.ts`)**:
+   - Renders three `64x64` offscreen botanical cleft sakura petal sprites (far soft DOF, mid sharp focus, near soft bokeh) once at startup so per-frame particle drawing uses fast hardware-blitted `ctx.drawImage` without per-frame CSS/Canvas blur filters.
+3. **Adaptive Budgets & Visibility Pausing**:
+   - Desktop runs ~42 sakura petals (thinning to ~18 sparse digital glyphs in Scene 3); mobile runs ~24 petals (thinning to ~11 glyphs).
+   - Both `AtmosphereCanvas` and `AsciiLilyCanvas` subscribe to `document.visibilitychange` and `IntersectionObserver` on the evolution container, halting their `requestAnimationFrame` loops completely (`0%` CPU/GPU) whenever the tab is hidden or the user scrolls down into About/Skills/Contact.
+4. **Extensible Stage Registry**:
+   - `LilyStageDefinition` supports `kind: 'photo' | 'ascii'` (extensible to `'frost'`) and `atmosphere: 'sakura' | 'digital'` (extensible to `'frost'`), keeping `computeEvolutionFrame` ready for a 3rd **Frost Lily** stage later.

@@ -6,12 +6,13 @@ import type {
 } from '../../types/portfolio.ts';
 import { useReducedMotion } from '../../hooks/useReducedMotion.ts';
 import { useScrollProgress } from '../../hooks/useScrollProgress.ts';
+import { AtmosphereController } from '../atmosphere/AtmosphereCanvas.tsx';
 import {
   computeEvolutionFrame,
   LAYOUT_BREAKPOINT_PX,
   type EvolutionLayout,
 } from './evolutionMath.ts';
-import { LilyLayerStack } from './LilyLayerStack.tsx';
+import { LilyTransformFrame } from './LilyTransformFrame.tsx';
 import { Wordmark } from './Wordmark.tsx';
 import { ProjectsList } from '../sections/ProjectsList.tsx';
 
@@ -26,56 +27,73 @@ const currentLayout = (): EvolutionLayout =>
     ? 'mobile'
     : 'desktop';
 
-/** Mobile: progress completes while the projects sheet top sits at ~half viewport. */
 const endViewportRatio = (): number => (currentLayout() === 'mobile' ? 0.5 : 0);
 
 /**
- * Scenes 1–3 in one sticky composition:
- *  1. Nature — natural lily in front of the outlined wordmark.
- *  2. Transformation — wordmark fades, tech lily is revealed by a mask
- *     wavefront, flower glides right, projects column rises on the left.
- *  3. Technology — tech lily rests on the right beside the selected work.
+ * "BAYASTAN — Spring to Digital" unified sticky composition:
+ *  - Scene 1 (Opening): Natural pink lily centered in front of outlined BAYASTAN,
+ *    surrounded by background & foreground falling sakura petals.
+ *  - Scene 2 (Transformation): Wordmark fades, wind intensifies, sakura petals
+ *    dissolve into wind-borne ASCII glyphs, natural lily progressively converts
+ *    from core to petal tips into a living ASCII lily while gliding rightward.
+ *  - Scene 3 (Technology): Living ASCII lily rests on the right with sparse
+ *    floating digital glyphs; Selected Work displays cleanly on the left.
  */
-export function EvolutionStage({ profile, stages, projects }: EvolutionStageProps) {
+export function EvolutionStage({
+  profile,
+  stages,
+  projects,
+}: EvolutionStageProps) {
   const reducedMotion = useReducedMotion();
+
+  const stageRootRef = useRef<HTMLDivElement | null>(null);
   const runwayRef = useRef<HTMLDivElement | null>(null);
+  const bgAtmosphereRef = useRef<HTMLCanvasElement | null>(null);
+  const fgAtmosphereRef = useRef<HTMLCanvasElement | null>(null);
   const wordmarkRef = useRef<SVGSVGElement | null>(null);
   const cueRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
+  const photoImgRef = useRef<HTMLImageElement | null>(null);
   const projectsRef = useRef<HTMLDivElement | null>(null);
-  const layerRefs = useRef<(HTMLImageElement | null)[]>([]);
 
-  const handleLayerRef = useCallback((index: number, el: HTMLImageElement | null) => {
-    layerRefs.current[index] = el;
-  }, []);
+  // Shared imperative progress refs read by Canvas 2D loops (zero React state updates)
+  const atmosphereProgressRef = useRef<number>(0);
+  const asciiMorphRef = useRef<number>(0);
+
+  const baseStage = stages[0];
 
   const applyFrame = useCallback(
     (progress: number) => {
       const f = computeEvolutionFrame(progress, stages.length, currentLayout());
+
+      atmosphereProgressRef.current = f.digitalAtmosphere;
+      asciiMorphRef.current = f.asciiMorph;
 
       const wm = wordmarkRef.current;
       if (wm) {
         wm.style.opacity = String(f.wordmark.opacity);
         wm.style.transform = f.wordmark.transform;
       }
+
       const cue = cueRef.current;
       if (cue) {
         cue.style.opacity = String(f.scrollCue.opacity);
         cue.style.transform = f.scrollCue.transform;
       }
+
       const frame = frameRef.current;
       if (frame) {
         frame.style.opacity = String(f.lily.opacity);
         frame.style.transform = f.lily.transform;
       }
-      for (let i = 1; i < f.layers.length; i += 1) {
-        const el = layerRefs.current[i];
-        const layer = f.layers[i];
-        if (!el || !layer) continue;
-        el.style.opacity = String(layer.opacity);
-        el.style.setProperty('-webkit-mask-image', layer.maskImage);
-        el.style.setProperty('mask-image', layer.maskImage);
+
+      const photoImg = photoImgRef.current;
+      if (photoImg) {
+        photoImg.style.opacity = String(f.photo.opacity);
+        photoImg.style.setProperty('-webkit-mask-image', f.photo.maskImage);
+        photoImg.style.setProperty('mask-image', f.photo.maskImage);
       }
+
       const proj = projectsRef.current;
       if (proj) {
         proj.style.opacity = String(f.projects.opacity);
@@ -92,21 +110,28 @@ export function EvolutionStage({ profile, stages, projects }: EvolutionStageProp
     onProgressFrame: applyFrame,
   });
 
+  if (!baseStage) {
+    return null;
+  }
+
   const initial = computeEvolutionFrame(0, stages.length, 'desktop');
-  const lastStageIndex = Math.max(0, stages.length - 1);
 
   if (reducedMotion) {
     return (
-      <div className="evolution evolution--static" id="top">
+      <div ref={stageRootRef} className="evolution evolution--static" id="top">
         <section className="hero-static" aria-label="Introduction">
           <div className="evolution-canvas">
             <div className="wordmark-wrap">
               <Wordmark text={profile.heroWordmark} />
             </div>
-            <LilyLayerStack stages={stages.slice(0, 1)} />
+            <LilyTransformFrame
+              baseStage={baseStage}
+              staticMode="photo-only"
+            />
           </div>
           <h1 className="sr-only">{profile.heroWordmark}</h1>
         </section>
+
         <section
           id="projects"
           className="work work--static"
@@ -115,8 +140,15 @@ export function EvolutionStage({ profile, stages, projects }: EvolutionStageProp
           <div className="work__column">
             <ProjectsList projects={projects} />
           </div>
-          <div className="work__static-lily" aria-hidden="true">
-            <LilyLayerStack stages={stages} initialStageIndex={lastStageIndex} />
+          <div
+            className="work__static-lily"
+            role="img"
+            aria-label={stages[1]?.imageAlt ?? baseStage.imageAlt}
+          >
+            <LilyTransformFrame
+              baseStage={baseStage}
+              staticMode="ascii-only"
+            />
           </div>
         </section>
       </div>
@@ -124,22 +156,46 @@ export function EvolutionStage({ profile, stages, projects }: EvolutionStageProp
   }
 
   return (
-    <div className="evolution" id="top">
+    <div ref={stageRootRef} className="evolution" id="top">
+      <AtmosphereController
+        stageRootRef={stageRootRef}
+        progressRef={atmosphereProgressRef}
+        bgCanvasRef={bgAtmosphereRef}
+        fgCanvasRef={fgAtmosphereRef}
+        disabled={reducedMotion}
+      />
+
       <div className="evolution-sticky">
+        <canvas
+          ref={bgAtmosphereRef}
+          className="atmosphere-canvas atmosphere-canvas--bg"
+          aria-hidden="true"
+        />
+
         <div className="evolution-canvas">
           <div className="wordmark-wrap">
             <Wordmark text={profile.heroWordmark} svgRef={wordmarkRef} />
           </div>
-          <LilyLayerStack
-            stages={stages}
+
+          <LilyTransformFrame
+            baseStage={baseStage}
             frameRef={frameRef}
-            onLayerRef={handleLayerRef}
+            photoImgRef={photoImgRef}
+            stageRootRef={stageRootRef}
+            asciiMorphRef={asciiMorphRef}
             initialFrameStyle={{
               opacity: initial.lily.opacity,
               transform: initial.lily.transform,
             }}
           />
         </div>
+
+        <canvas
+          ref={fgAtmosphereRef}
+          className="atmosphere-canvas atmosphere-canvas--fg"
+          aria-hidden="true"
+        />
+
         <div ref={cueRef} className="scroll-cue" aria-hidden="true">
           <span className="scroll-cue__label">Scroll</span>
           <span className="scroll-cue__line" />

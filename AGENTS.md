@@ -1,28 +1,27 @@
-# AGENTS.md — Repository Guidelines for AI Agents (Portfolio V2)
+# AGENTS.md — Repository Guidelines for AI Agents (Spring to Digital)
 
 ## 1. Canonical Documentation
-Before writing or modifying code, read the relevant V2 specification in `docs/`:
-- [`docs/PROJECT.md`](docs/PROJECT.md) — V2 cinematic vision, 3-scene narrative, editorial sections, and future scene extensibility.
-- [`docs/DESIGN.md`](docs/DESIGN.md) — Pure black & soft-pink editorial visual system, modern expressive typography, and responsive composition.
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Stack choices, extensible stage registry, zero-rerender scroll boundary, and directory layout.
-- [`docs/ANIMATION.md`](docs/ANIMATION.md) — Photographic layer registration, silhouette masking, progressive technological mask reveal, and center-to-right choreography.
-- [`docs/TASKS.md`](docs/TASKS.md) — V2 redesign workflow, acceptance criteria, and deterministic verification checks.
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) — Architectural Decision Records (including V1 -> V2 evolution).
+Before writing or modifying code, read the relevant specification in `docs/`:
+- [`docs/PROJECT.md`](docs/PROJECT.md) — "Spring to Digital" vision, sakura atmosphere, living ASCII lily, editorial sections, and future `Frost` scene extensibility.
+- [`docs/DESIGN.md`](docs/DESIGN.md) — Pure black & soft-pink editorial palette, `Inter` + `JetBrains Mono` typography, ASCII pink shade ramp, and responsive layout.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Responsibility boundaries (Wind simulation, Sakura particle system, ASCII lily sampler/renderer, Scroll controller, Scene layout).
+- [`docs/ANIMATION.md`](docs/ANIMATION.md) — Procedural wind harmonics, petal-to-ASCII particle morphing, precomputed living ASCII lily wavefront, and reduced-motion behavior.
+- [`docs/TASKS.md`](docs/TASKS.md) — Acceptance criteria and deterministic + browser verification checks.
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) — Architectural Decision Records.
 
-## 2. Non-Negotiable V2 Constraints
-1. **Photographic Lily Integrity**:
-   - Always render the provided photographs `public/images/lily-nature.jpeg` and `public/images/lily-tech.jpeg` preserving their original `2720x1530` proportions and photographic quality.
-   - Never recreate or replace the flowers with primitive SVG paths or synthetic substitutes.
-2. **Minimal Runtime Dependencies**:
-   - Runtime dependencies remain strictly `react` and `react-dom`. Do not install WebGL/3D engines, heavy animation libraries, CSS frameworks, or backend SDKs.
-3. **Editorial Visual System**:
-   - Pure black `#000000` background with soft pink `#F2A0C5` accents, crisp `#FFFFFF` primary text, and accessible muted gray (`#8E8E93` / `#777777` >= 4.5:1 contrast).
-   - Modern readable sans-serif typography (`Inter`) for expressive headings and body prose; `JetBrains Mono` reserved strictly as a subtle technical accent (metadata, years, stack tags).
-   - No interactive terminal interface or CLI jargon; use natural, clear editorial language and generous negative space.
-4. **60fps Scroll Discipline & Extensibility**:
+## 2. Non-Negotiable Constraints
+1. **Visual Assets & Real Living ASCII**:
+   - Use `public/images/lily-nature.jpeg` (`2720x1530`) for the opening natural lily, masked cleanly against `#000000` via `public/images/lily-mask.png` so the outlined `BAYASTAN` wordmark behind the flower is never occluded by the image's black background rectangle.
+   - Render the transformed lily using **real monospace ASCII characters** on Canvas 2D sampled from `lily-nature.jpeg` luminance, color, and contour gradients—never a static raster image pretending to be ASCII.
+   - `public/images/lily-tech.jpeg` remains in the repository solely as a historical reference asset.
+2. **Permitted Stack & Minimal Dependencies**:
+   - React 19 + TypeScript (`strict: true`) + Vite 6 + Native CSS + **Canvas 2D** (`requestAnimationFrame`).
+   - Runtime `dependencies` in `package.json` remain strictly `react` and `react-dom`. Do not introduce Three.js, WebGL, GSAP, Framer Motion, or CSS frameworks.
+3. **Performance & Lifecycle Discipline**:
+   - Precompute ASCII cell luminance, color buckets, and characters once per resolution tier—never sample `getImageData` inside the animation loop.
    - Never store continuous scroll progress in React `useState`.
-   - Drive opacity, CSS transforms (`translate3d`, `scale`), and progressive CSS mask reveals via DOM refs inside `requestAnimationFrame`, terminating the loop when settled.
-   - Keep the lily transformation stage data-driven so future variants (such as a `frost` scene for skiing) can be added cleanly without rewriting the engine.
-   - Always honor `prefers-reduced-motion: reduce` and allow direct navigation to Projects without completing the full scroll animation.
-5. **No Invented Personal Content**:
+   - Use adaptive particle counts and ASCII grid resolutions on mobile viewports.
+   - Pause Canvas `requestAnimationFrame` loops automatically when `document.hidden` is true or when the evolution stage scrolls out of the viewport.
+   - Honor `prefers-reduced-motion: reduce` and keep Projects (`#projects`) directly accessible via navigation without completing the scroll animation.
+4. **No Invented Personal Content**:
    - Preserve existing typed portfolio data in `src/data/`; do not fabricate personal biography, projects, or social links.
