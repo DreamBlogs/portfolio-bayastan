@@ -6,6 +6,10 @@ import type {
 } from '../../types/portfolio.ts';
 import { useReducedMotion } from '../../hooks/useReducedMotion.ts';
 import { useScrollProgress } from '../../hooks/useScrollProgress.ts';
+import {
+  usePointerParallax,
+  type NormalizedPointerState,
+} from '../../hooks/usePointerParallax.ts';
 import { AtmosphereController } from '../atmosphere/AtmosphereCanvas.tsx';
 import {
   computeEvolutionFrame,
@@ -30,14 +34,8 @@ const currentLayout = (): EvolutionLayout =>
 const endViewportRatio = (): number => (currentLayout() === 'mobile' ? 0.5 : 0);
 
 /**
- * "BAYASTAN — Spring to Digital" unified sticky composition:
- *  - Scene 1 (Opening): Natural pink lily centered in front of outlined BAYASTAN,
- *    surrounded by background & foreground falling sakura petals.
- *  - Scene 2 (Transformation): Wordmark fades, wind intensifies, sakura petals
- *    dissolve into wind-borne ASCII glyphs, natural lily progressively converts
- *    from core to petal tips into a living ASCII lily while gliding rightward.
- *  - Scene 3 (Technology): Living ASCII lily rests on the right with sparse
- *    floating digital glyphs; Selected Work displays cleanly on the left.
+ * "BAYASTAN — Spring to Digital" unified sticky composition with composed
+ * scroll + desktop pointer parallax layers and interactive living ASCII lily.
  */
 export function EvolutionStage({
   profile,
@@ -50,25 +48,48 @@ export function EvolutionStage({
   const runwayRef = useRef<HTMLDivElement | null>(null);
   const bgAtmosphereRef = useRef<HTMLCanvasElement | null>(null);
   const fgAtmosphereRef = useRef<HTMLCanvasElement | null>(null);
+
+  // Parallax wrapper refs (outer) vs scroll transform refs (inner) so transforms compose cleanly
+  const haloParallaxRef = useRef<HTMLDivElement | null>(null);
   const haloRef = useRef<HTMLDivElement | null>(null);
+  const wordmarkParallaxRef = useRef<HTMLDivElement | null>(null);
   const wordmarkRef = useRef<SVGSVGElement | null>(null);
-  const cueRef = useRef<HTMLDivElement | null>(null);
+  const lilyParallaxRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
+
+  const cueRef = useRef<HTMLDivElement | null>(null);
   const photoImgRef = useRef<HTMLImageElement | null>(null);
   const projectsRef = useRef<HTMLDivElement | null>(null);
 
-  // Shared imperative progress refs read by Canvas 2D loops (zero React state updates)
+  // Shared imperative refs read by Canvas 2D loops (zero React state updates)
+  const scrollProgressRef = useRef<number>(0);
   const atmosphereProgressRef = useRef<number>(0);
+  const atmosphereParallaxRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const asciiMorphRef = useRef<number>(0);
+  const asciiWakeRef = useRef<(() => void) | null>(null);
+  const asciiFallbackRef = useRef<boolean>(false);
+  const pointerStateRef = useRef<NormalizedPointerState>({
+    nx: 0,
+    ny: 0,
+    clientX: -9999,
+    clientY: -9999,
+    active: false,
+  });
 
   const baseStage = stages[0];
 
+  const wakeAsciiIfVisible = useCallback(() => {
+    asciiWakeRef.current?.();
+  }, []);
+
   const applyFrame = useCallback(
     (progress: number) => {
+      scrollProgressRef.current = progress;
       const f = computeEvolutionFrame(progress, stages.length, currentLayout());
 
       atmosphereProgressRef.current = f.digitalAtmosphere;
       asciiMorphRef.current = f.asciiMorph;
+      asciiWakeRef.current?.();
 
       const halo = haloRef.current;
       if (halo) {
@@ -95,7 +116,7 @@ export function EvolutionStage({
       }
 
       const photoImg = photoImgRef.current;
-      if (photoImg) {
+      if (photoImg && !asciiFallbackRef.current) {
         photoImg.style.opacity = String(f.photo.opacity);
         photoImg.style.setProperty('-webkit-mask-image', f.photo.maskImage);
         photoImg.style.setProperty('mask-image', f.photo.maskImage);
@@ -105,6 +126,8 @@ export function EvolutionStage({
       if (proj) {
         proj.style.opacity = String(f.projects.opacity);
         proj.style.transform = f.projects.transform;
+        // Prevent invisible animated project links from becoming confusing keyboard focus targets
+        proj.style.visibility = f.projects.opacity <= 0.02 ? 'hidden' : 'visible';
       }
     },
     [stages.length]
@@ -115,6 +138,18 @@ export function EvolutionStage({
     getEndViewportRatio: endViewportRatio,
     disabled: reducedMotion,
     onProgressFrame: applyFrame,
+  });
+
+  usePointerParallax({
+    stageRootRef,
+    scrollProgressRef,
+    pointerStateRef,
+    wordmarkParallaxRef,
+    haloParallaxRef,
+    lilyParallaxRef,
+    atmosphereParallaxRef,
+    disabled: reducedMotion,
+    onPointerActivity: wakeAsciiIfVisible,
   });
 
   if (!baseStage) {
@@ -128,14 +163,18 @@ export function EvolutionStage({
       <div ref={stageRootRef} className="evolution evolution--static" id="top">
         <section className="hero-static" aria-label="Introduction">
           <div className="evolution-canvas">
-            <div className="lily-halo" aria-hidden="true" />
+            <div className="lily-halo-parallax">
+              <div className="lily-halo" aria-hidden="true" />
+            </div>
             <div className="wordmark-wrap">
               <Wordmark text={profile.heroWordmark} />
             </div>
-            <LilyTransformFrame
-              baseStage={baseStage}
-              staticMode="photo-only"
-            />
+            <div className="lily-parallax">
+              <LilyTransformFrame
+                baseStage={baseStage}
+                staticMode="photo-only"
+              />
+            </div>
           </div>
           <h1 className="sr-only">{profile.heroWordmark}</h1>
         </section>
@@ -168,6 +207,7 @@ export function EvolutionStage({
       <AtmosphereController
         stageRootRef={stageRootRef}
         progressRef={atmosphereProgressRef}
+        parallaxRef={atmosphereParallaxRef}
         bgCanvasRef={bgAtmosphereRef}
         fgCanvasRef={fgAtmosphereRef}
         disabled={reducedMotion}
@@ -181,31 +221,38 @@ export function EvolutionStage({
         />
 
         <div className="evolution-canvas">
-          <div
-            ref={haloRef}
-            className="lily-halo"
-            aria-hidden="true"
-            style={{
-              opacity: initial.halo.opacity,
-              transform: initial.halo.transform,
-            }}
-          />
+          <div ref={haloParallaxRef} className="lily-halo-parallax">
+            <div
+              ref={haloRef}
+              className="lily-halo"
+              aria-hidden="true"
+              style={{
+                opacity: initial.halo.opacity,
+                transform: initial.halo.transform,
+              }}
+            />
+          </div>
 
-          <div className="wordmark-wrap">
+          <div ref={wordmarkParallaxRef} className="wordmark-wrap">
             <Wordmark text={profile.heroWordmark} svgRef={wordmarkRef} />
           </div>
 
-          <LilyTransformFrame
-            baseStage={baseStage}
-            frameRef={frameRef}
-            photoImgRef={photoImgRef}
-            stageRootRef={stageRootRef}
-            asciiMorphRef={asciiMorphRef}
-            initialFrameStyle={{
-              opacity: initial.lily.opacity,
-              transform: initial.lily.transform,
-            }}
-          />
+          <div ref={lilyParallaxRef} className="lily-parallax">
+            <LilyTransformFrame
+              baseStage={baseStage}
+              frameRef={frameRef}
+              photoImgRef={photoImgRef}
+              stageRootRef={stageRootRef}
+              asciiMorphRef={asciiMorphRef}
+              asciiWakeRef={asciiWakeRef}
+              pointerStateRef={pointerStateRef}
+              asciiFallbackRef={asciiFallbackRef}
+              initialFrameStyle={{
+                opacity: initial.lily.opacity,
+                transform: initial.lily.transform,
+              }}
+            />
+          </div>
         </div>
 
         <canvas
@@ -230,6 +277,7 @@ export function EvolutionStage({
           style={{
             opacity: initial.projects.opacity,
             transform: initial.projects.transform,
+            visibility: initial.projects.opacity <= 0.02 ? 'hidden' : 'visible',
           }}
         >
           <ProjectsList projects={projects} />

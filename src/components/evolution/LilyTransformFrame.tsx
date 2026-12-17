@@ -1,13 +1,17 @@
 import type { CSSProperties, MutableRefObject, Ref, RefObject } from 'react';
 import type { LilyStageDefinition } from '../../types/portfolio.ts';
+import type { NormalizedPointerState } from '../../hooks/usePointerParallax.ts';
 import { AsciiLilyCanvas } from '../ascii/AsciiLilyCanvas.tsx';
 
 export interface LilyTransformFrameProps {
   readonly baseStage: LilyStageDefinition;
   readonly frameRef?: Ref<HTMLDivElement>;
-  readonly photoImgRef?: Ref<HTMLImageElement>;
+  readonly photoImgRef?: RefObject<HTMLImageElement | null>;
   readonly stageRootRef?: RefObject<HTMLElement | null>;
   readonly asciiMorphRef?: MutableRefObject<number>;
+  readonly asciiWakeRef?: MutableRefObject<(() => void) | null>;
+  readonly pointerStateRef?: MutableRefObject<NormalizedPointerState>;
+  readonly asciiFallbackRef?: MutableRefObject<boolean>;
   /** Mode for reduced-motion static renders: 'photo-only' or 'ascii-only'. */
   readonly staticMode?: 'photo-only' | 'ascii-only';
   readonly initialFrameStyle?: CSSProperties;
@@ -21,7 +25,8 @@ export interface LilyTransformFrameProps {
  *  2. The real Canvas 2D living ASCII lily (`AsciiLilyCanvas`), aligned 1:1.
  *
  * Spatial transforms (`translate3d`, `scale`) apply exclusively to `.lily-frame`
- * so the photographic and ASCII representations can never drift out of alignment.
+ * (and its outer parallax wrapper) so the photographic and ASCII representations
+ * can never drift out of alignment.
  */
 export function LilyTransformFrame({
   baseStage,
@@ -29,6 +34,9 @@ export function LilyTransformFrame({
   photoImgRef,
   stageRootRef,
   asciiMorphRef,
+  asciiWakeRef,
+  pointerStateRef,
+  asciiFallbackRef,
   staticMode,
   initialFrameStyle,
 }: LilyTransformFrameProps) {
@@ -71,6 +79,10 @@ export function LilyTransformFrame({
           maskSrc={baseStage.maskSrc}
           {...(stageRootRef ? { stageRootRef } : {})}
           {...(asciiMorphRef ? { morphProgressRef: asciiMorphRef } : {})}
+          {...(asciiWakeRef ? { wakeRef: asciiWakeRef } : {})}
+          {...(pointerStateRef ? { pointerStateRef } : {})}
+          {...(asciiFallbackRef ? { fallbackActiveRef: asciiFallbackRef } : {})}
+          {...(photoImgRef ? { photoFallbackElRef: photoImgRef } : {})}
           {...(staticMode === 'ascii-only'
             ? { staticMorphProgress: 1, animateShimmer: false }
             : { animateShimmer: true })}

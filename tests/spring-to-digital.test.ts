@@ -17,7 +17,16 @@ import {
   buildAsciiGridFromPixels,
   getAdaptiveAsciiDimensions,
 } from '../src/components/ascii/asciiSampler.ts';
-import { computeCellWavefrontState } from '../src/components/ascii/asciiLilyRenderer.ts';
+import {
+  computeCellWavefrontState,
+  computePointerRepulsionTarget,
+  createAsciiInteractionBuffers,
+  stepAsciiPointerInteraction,
+} from '../src/components/ascii/asciiLilyRenderer.ts';
+import {
+  computeParallaxOffsets,
+  stepPointerSmoothing,
+} from '../src/hooks/usePointerParallax.ts';
 import {
   computeEvolutionFrame,
   computePhotoRetreatState,
@@ -268,6 +277,7 @@ test('Zero-rerender discipline: scroll and Canvas controllers use zero React use
 
   for (const rel of [
     'src/hooks/useScrollProgress.ts',
+    'src/hooks/usePointerParallax.ts',
     'src/components/evolution/EvolutionStage.tsx',
     'src/components/evolution/LilyTransformFrame.tsx',
     'src/components/atmosphere/AtmosphereCanvas.tsx',
@@ -280,4 +290,78 @@ test('Zero-rerender discipline: scroll and Canvas controllers use zero React use
       `Unexpected useState in zero-rerender module ${rel}`
     );
   }
+});
+
+test('Phase B: desktop pointer parallax stays within 5-15px budget and settles smoothly', () => {
+  const edge = computeParallaxOffsets(1, -1, 0);
+  // Wordmark and lily move in opposing directions for depth separation, within ~5-15px
+  assert.ok(edge.wordmark.x < 0 && Math.abs(edge.wordmark.x) <= 15);
+  assert.ok(edge.lily.x > 0 && edge.lily.x <= 15);
+  assert.ok(edge.halo.x > 0 && edge.halo.x < edge.lily.x);
+  assert.ok(edge.atmosphere.x > edge.lily.x && edge.atmosphere.x <= 15);
+
+  let nx = 0;
+  let ny = 0;
+  let settled = false;
+  for (let i = 0; i < 120 && !settled; i += 1) {
+    const s = stepPointerSmoothing(nx, ny, 0.8, -0.5, 16.667);
+    nx = s.nx;
+    ny = s.ny;
+    settled = s.settled;
+  }
+  assert.equal(settled, true);
+  assert.equal(nx, 0.8);
+  assert.equal(ny, -0.5);
+});
+
+test('Phase B: interactive ASCII pointer repulsion is localized, bounded, and springs back to rest', () => {
+  // Outside localized radius -> zero displacement
+  const far = computePointerRepulsionTarget(300, 300, 100, 100, 80);
+  assert.equal(far.dx, 0);
+  assert.equal(far.dy, 0);
+  assert.equal(far.excite, 0);
+
+  // Inside radius -> pushes gently away from pointer, bounded <= 7.5px
+  const near = computePointerRepulsionTarget(120, 100, 100, 100, 80);
+  assert.ok(near.dx > 0 && near.dx <= 7.5);
+  assert.equal(near.dy, 0);
+  assert.ok(near.excite > 0.4);
+
+  // Full grid spring step + smooth return to (0, 0) when pointer leaves
+  const cols = 20;
+  const rows = 12;
+  const imageRgba = new Uint8Array(cols * rows * 4).fill(220);
+  const maskRgba = new Uint8Array(cols * rows * 4).fill(255);
+  const grid = buildAsciiGridFromPixels({ cols, rows, imageRgba, maskRgba });
+  const buffers = createAsciiInteractionBuffers(grid.cells.length);
+
+  const active = stepAsciiPointerInteraction({
+    grid,
+    buffers,
+    width: 600,
+    height: 360,
+    pointerLocalX: 300,
+    pointerLocalY: 180,
+    pointerActive: true,
+    dtSec: 0.0167,
+  });
+  assert.equal(active, true);
+  assert.ok(buffers.offsetX.some((v) => Math.abs(v) > 0.1));
+
+  // Pointer leaves -> spring returns every cell cleanly to 0
+  let stillMoving = true;
+  for (let frame = 0; frame < 90 && stillMoving; frame += 1) {
+    stillMoving = stepAsciiPointerInteraction({
+      grid,
+      buffers,
+      width: 600,
+      height: 360,
+      pointerLocalX: -9999,
+      pointerLocalY: -9999,
+      pointerActive: false,
+      dtSec: 0.0167,
+    });
+  }
+  assert.equal(stillMoving, false);
+  assert.ok(buffers.offsetX.every((v) => v === 0));
 });

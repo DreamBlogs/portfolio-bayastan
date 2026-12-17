@@ -12,6 +12,8 @@ export interface AtmosphereCanvasPairProps {
   readonly stageRootRef: RefObject<HTMLElement | null>;
   /** Imperative scroll progress ref in [0, 1] read each animation frame (0 React re-renders). */
   readonly progressRef: MutableRefObject<number>;
+  /** Imperative smoothed pointer parallax offset in CSS px. */
+  readonly parallaxRef?: MutableRefObject<{ x: number; y: number }>;
   readonly bgCanvasRef: RefObject<HTMLCanvasElement | null>;
   readonly fgCanvasRef: RefObject<HTMLCanvasElement | null>;
   readonly disabled?: boolean;
@@ -25,6 +27,7 @@ export interface AtmosphereCanvasPairProps {
 export function AtmosphereController({
   stageRootRef,
   progressRef,
+  parallaxRef,
   bgCanvasRef,
   fgCanvasRef,
   disabled = false,
@@ -40,6 +43,11 @@ export function AtmosphereController({
       return;
     }
 
+    const lowPower =
+      typeof navigator !== 'undefined' &&
+      typeof navigator.hardwareConcurrency === 'number' &&
+      navigator.hardwareConcurrency <= 4;
+
     const sprites = buildSakuraSprites();
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -48,25 +56,36 @@ export function AtmosphereController({
       width,
       height,
       isMobile,
+      lowPowerDevice: lowPower,
     });
+    const bgCtx = bgCanvas?.getContext('2d') ?? null;
+    const fgCtx = fgCanvas?.getContext('2d') ?? null;
 
     const syncCanvasSize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
       const nextMobile = width < LAYOUT_BREAKPOINT_PX;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxDpr = lowPower || nextMobile ? 1.5 : 2;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
-      for (const c of [bgCanvas, fgCanvas]) {
+      for (const [c, ctx] of [
+        [bgCanvas, bgCtx],
+        [fgCanvas, fgCtx],
+      ] as const) {
         if (!c) continue;
         c.width = Math.max(1, Math.floor(width * dpr));
         c.height = Math.max(1, Math.floor(height * dpr));
-        const ctx = c.getContext('2d');
         ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
       if (nextMobile !== isMobile) {
         isMobile = nextMobile;
-        particles = createSakuraParticles({ width, height, isMobile });
+        particles = createSakuraParticles({
+          width,
+          height,
+          isMobile,
+          lowPowerDevice: lowPower,
+        });
       }
     };
 
@@ -91,14 +110,15 @@ export function AtmosphereController({
       stepAndRenderAtmosphere({
         particles,
         sprites,
-        bgCtx: bgCanvas?.getContext('2d') ?? null,
-        fgCtx: fgCanvas?.getContext('2d') ?? null,
+        bgCtx,
+        fgCtx,
         width,
         height,
         timeSec: elapsedSec,
         dtSec,
         scrollProgress: progressRef.current,
         isMobile,
+        ...(parallaxRef ? { parallax: parallaxRef.current } : {}),
       });
 
       rafId = window.requestAnimationFrame(tick);
